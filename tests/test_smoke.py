@@ -77,6 +77,56 @@ class TestParcelPilot(unittest.TestCase):
         self.assertGreater(result["cost_eur"], 0.0)
         self.assertFalse(result["review"])
 
+    def test_v3_review_prompt_hides_internal_reason_from_model(self):
+        """v3: the model gets no internal review reason and a customer next step instead."""
+        calls = []
+
+        def fake_api(payload):
+            calls.append(payload)
+            if len(calls) == 1:
+                return {"candidates": [{"content": {"role": "model", "parts": [
+                    {"functionCall": {"id": "c1", "name": "lookup_policy", "args": {"issue": "missing_parcel"}}}]}}],
+                    "usageMetadata": {"promptTokenCount": 50, "candidatesTokenCount": 12, "totalTokenCount": 62}}
+            return {"candidates": [{"content": {"role": "model", "parts": [
+                {"text": "I am sorry your parcel has not arrived. A member of our support team will look at "
+                         "your case personally. You do not need to do anything else right now."}]}}],
+                "usageMetadata": {"promptTokenCount": 80, "candidatesTokenCount": 22, "totalTokenCount": 102}}
+
+        raw = ("issue=missing_parcel; days_late=6; previous_contacts=1; item_value_eur=59.99; "
+               "damaged=0; refund_requested=0")
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "MOCK_KEY", "DEMO_MODE": "0"}), \
+                patch.object(pipeline, "_api_request", side_effect=fake_api):
+            result = pipeline.run(raw)
+        b = result["outputs"]["component_b"]
+        self.assertTrue(result["review"])
+        self.assertEqual(b["mode"], "gemini_agent")
+        user_text = calls[0]["contents"][0]["parts"][0]["text"]
+        self.assertNotIn("Reason a colleague", user_text)
+        self.assertNotIn("need a colleague to check", user_text)
+        tool_response = calls[1]["contents"][-1]["parts"][0]["functionResponse"]["response"]
+        self.assertNotIn("review_reasons", tool_response)
+        self.assertIn("Customer next step", tool_response["policy"])
+        self.assertNotIn("always require", tool_response["policy"])
+        system = calls[0]["systemInstruction"]["parts"][0]["text"]
+        self.assertIn("Do NOT explain why", system)
+        # The reason is still kept for staff in the output, just never sent to the model.
+        self.assertTrue(any("missing parcels" in reason for reason in b["review_reasons"]))
+        self.assertEqual(b["quality_flags"], [])
+        self.assertEqual(pipeline.PROMPT_VERSION, "gemini-tools-policy-v3")
+
+    def test_v3_quality_flags_catch_the_v2_review_failures(self):
+        review = {"label": "review"}
+        v2_style = ("A member of our support team will look at the case because the item is "
+                    "high value (450 EUR).")
+        flags = pipeline._quality_flags(v2_style, review)
+        self.assertIn("reason_given_in_review", flags)
+        self.assertIn("missing_next_step", flags)
+        third = pipeline._quality_flags("The customer has already contacted us 5 times.", review)
+        self.assertIn("third_person_customer", third)
+        good = ("I am sorry your parcel has not arrived. A member of our support team will look at your "
+                "case personally. You do not need to do anything else right now.")
+        self.assertEqual(pipeline._quality_flags(good, review), [])
+
     def test_api_error_fails_closed(self):
         with patch.dict(os.environ, {"GEMINI_API_KEY": "MOCK", "DEMO_MODE": "0"}), patch.object(
             pipeline, "_api_request", side_effect=RuntimeError("Test API outage")

@@ -26,7 +26,7 @@ FIELD_ORDER = ("issue", "days_late", "previous_contacts", "item_value_eur", "dam
 FIELDS = set(FIELD_ORDER)
 TRAINING_FILE = Path(__file__).resolve().parent / "data" / "train.csv"
 MODEL_VERSION = "team-labeled-tabular-logreg-v1" if TRAINING_FILE.is_file() else "synthetic-logreg-v1-NOT-VALIDATED"
-PROMPT_VERSION = "gemini-tools-policy-v2"
+PROMPT_VERSION = "gemini-tools-policy-v3"
 PROMPT_VARIANTS = {
     "concise": "Write a short direct reply, about 2 sentences.",
     "empathetic": "Use a warm, respectful tone while remaining factual, about 3 sentences.",
@@ -109,6 +109,37 @@ POLICIES = {
     ),
 }
 
+# v3: policies used ONLY when the case goes to a colleague. In v2 the model was given the internal
+# review reason and repeated it to the customer ("because the item is high value"), and gave no next
+# step (0 of 7 review replies passed our human labels). These policies contain no internal rule and
+# tell the model what to say to the customer. The next steps are the team's business choices:
+# confirm or change them before submission.
+REVIEW_POLICIES = {
+    "late_delivery": (
+        "A colleague will look at this case personally. Never promise a delivery date, refund or "
+        "compensation, and never say what the outcome will be. Customer next step: they do not need to "
+        "contact us again about this; they can keep their shipping confirmation email and reply to this "
+        "message if the parcel arrives in the meantime."
+    ),
+    "damaged_item": (
+        "A colleague will look at this case personally. Never promise a replacement or refund, and never "
+        "say what the outcome will be. Customer next step: keep the item and its packaging as they are "
+        "and do not send anything back yet; the colleague will explain what to do. "
+        "Do not ask for photos or personal details in this channel."
+    ),
+    "missing_parcel": (
+        "A colleague will look at this case personally. Do not claim an investigation has already "
+        "started, that the parcel has been found, or that compensation will be paid. Customer next step: "
+        "nothing more is needed right now; if the parcel arrives or turns up (for example with a "
+        "neighbour), they can reply to this message so the colleague knows."
+    ),
+    "refund_request": (
+        "A colleague will look at this case personally. Never approve or promise a refund, and never say "
+        "what the outcome will be. Customer next step: keep the item and its packaging and do not send "
+        "it back until the colleague has been in touch."
+    ),
+}
+
 # Same thresholds as the routing rule the classifier was trained on, so the reason
 # given to the customer matches why the case was escalated.
 REVIEW_RULES = (
@@ -125,6 +156,15 @@ INTERNAL_JARGON = re.compile(
     re.I,
 )
 STAFF_PROMISE = re.compile(r"(staff|colleague|team|agent|specialist|someone)\b.{0,40}\b(review|check|look|investigat|contact)", re.I)
+# v3 heuristics for the review-case failures found in the v2 human labels (0 of 7 passed).
+# They are word-pattern checks, not a judge: use them to monitor, and verify with human labels.
+REASON_GIVEN = re.compile(
+    r"\bbecause\b|\bdue to\b|\bas the (item|parcel|customer)\b|\bsince (the|your|this)\b|high[- ]value"
+    r"|always (need|require)|criteria|\brules?\b|threshold", re.I)
+THIRD_PERSON = re.compile(r"\bthe customer\b", re.I)
+NEXT_STEP = re.compile(
+    r"\byou (can|may|do not need|don't need|will not need|won't need|should)\b|\bno need\b|\bplease\b"
+    r"|\bkeep\b|\breply\b|\bfeel free\b", re.I)
 
 
 def _review_reasons(row: dict, a: dict) -> list[str]:
@@ -161,6 +201,13 @@ def _quality_flags(reply: str, a: dict) -> list[str]:
         flags.append("staff_promise_in_routine")
     if a["label"] == "review" and not re.search(r"colleague|team|staff|specialist", reply, re.I):
         flags.append("missing_handoff")
+    # v3: the failure types behind the 7 failed review replies.
+    if a["label"] == "review" and REASON_GIVEN.search(reply):
+        flags.append("reason_given_in_review")
+    if a["label"] == "review" and not NEXT_STEP.search(reply):
+        flags.append("missing_next_step")
+    if THIRD_PERSON.search(reply):
+        flags.append("third_person_customer")
     return flags
 
 
@@ -443,13 +490,18 @@ def component_b(row: dict, a: dict, variant: str = "concise") -> dict:
     facts = " ".join(_case_facts(row))
     # The triage label stays in the input (it is component A's output and drives the reply),
     # but the prompt forbids repeating it to the customer.
+    # v3: the internal review reasons are NO LONGER given to the model (they stay in the output for
+    # staff). In v2 the model repeated them to the customer instead of saying what happens next.
     inp = (f"Issue: {row['issue']}. Facts: {facts} "
-           f"Tabular ML triage label: {a['label']}; estimated review probability: {a['review_probability']}."
-           + (f" Reason a colleague must check it: {'; '.join(reasons)}." if a["label"] == "review" else ""))
+           f"Tabular ML triage label: {a['label']}; estimated review probability: {a['review_probability']}.")
     if a["label"] == "review":
-        route = ("This case WILL be passed to a colleague. Say clearly, in plain words, that a member of "
-                 "our support team will look at the case, and give the reason supplied in the input. "
-                 "Do not say when they will reply and do not suggest the outcome.")
+        route = ("say plainly that this case is being passed to a member of our support team, who will "
+                 "look at it personally, and then (3) give the customer the concrete next step from the "
+                 "policy: what they should do now, or that they do not need to do anything else. "
+                 "Do NOT explain why the case goes to a colleague: no reasons, rules, criteria, "
+                 "thresholds, item value, number of days or number of contacts as a justification, and "
+                 "never use the word 'because'. Always address the customer as 'you', never as 'the "
+                 "customer'. Do not say when the colleague will reply and do not suggest the outcome.")
     else:
         route = ("This case will NOT be seen by a colleague. Never say or imply that staff, a team or "
                  "anyone will review, check, investigate or contact the customer. Instead give the "
@@ -492,8 +544,13 @@ def component_b(row: dict, a: dict, variant: str = "concise") -> dict:
     # Force policy topic to match validated input: model cannot access another topic.
     requested_issue = calls[0].get("args", {}).get("issue", row["issue"])
     lookup_issue = requested_issue if requested_issue == row["issue"] else row["issue"]
-    tool_result = {"issue": lookup_issue, "policy": POLICIES[lookup_issue], "needs_review": a["label"] == "review",
-                   "review_reasons": reasons}
+    if a["label"] == "review":
+        # v3: review-specific policy with a customer next step and NO internal reason.
+        tool_result = {"issue": lookup_issue, "policy": REVIEW_POLICIES[lookup_issue], "needs_review": True}
+    else:
+        # Routine cases are unchanged from v2, so the v2 vs v3 comparison isolates the review change.
+        tool_result = {"issue": lookup_issue, "policy": POLICIES[lookup_issue], "needs_review": False,
+                       "review_reasons": reasons}
     # Gemini 3.x assigns a call ID. Return the *same* ID with the tool result.
     # Without it, Gemini may produce a blank final answer.
     function_response = {"name": "lookup_policy", "response": tool_result}
@@ -520,6 +577,7 @@ def component_b(row: dict, a: dict, variant: str = "concise") -> dict:
         "tools_used": ["lookup_policy"],
         "mode": "gemini_agent",
         "quality_flags": _quality_flags(reply, a),
+        "review_reasons": reasons if a["label"] == "review" else [],  # for staff only, never sent to the model
         "prompt_variant": variant,
         "input_tokens": input1 + input2,
         "output_tokens": output1 + output2,
