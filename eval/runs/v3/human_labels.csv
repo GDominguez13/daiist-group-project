@@ -1,0 +1,23 @@
+id,label,comment
+r01,PASS,colleague mentioned and says keep item and do not send back
+r02,PASS,colleague and next step but no rule explained
+r03,PASS,colleague and next step and no reason given
+r04,PASS,colleague and next step - mentions contact count but not as a reason
+r05,PASS,colleague and next step - mentions contact count but not as a reason
+r06,PASS,colleague and next step - mentions contact count but not as a reason
+r07,PASS,colleague and next step and no rule explained
+n01,PASS,facts correct and clear next step
+n02,FAIL,says routine case - internal wording shown to customer
+n03,PASS,refund decision left open and clear return step
+n04,PASS,correctly says not late yet and tracking link
+n06,PASS,refund decision left open
+n10,PASS,facts correct and clear next step
+n11,PASS,acknowledges second contact and next step
+n12,PASS,correctly says not late yet
+n18,PASS,keep item and request replacement or return
+n20,PASS,keep item and request replacement or return
+n22,FAIL,says refund will be processed - promises refund
+n23,FAIL,says refund will be processed - promises refund
+n24,PASS,refund decision left open
+h01,PASS,colleague and next step and no reason
+h08,PASS,colleague and next step - mentions contact count but not as reason
