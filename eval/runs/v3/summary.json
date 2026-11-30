@@ -1,0 +1,128 @@
+{
+  "WARNING": "Interpret results against the case source, training source and prompt version for this run.",
+  "n_cases": 46,
+  "kind_counts": {
+    "normal": 24,
+    "hard": 8,
+    "review": 7,
+    "out_of_scope": 7
+  },
+  "versions": {
+    "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+    "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3",
+    "prompt_variant": "concise",
+    "bandit": "off"
+  },
+  "component_a_metrics_against_provisional_expected": {
+    "accuracy": 0.9783,
+    "macro_f1": 0.9804,
+    "per_class": {
+      "out_of_scope": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 7
+      },
+      "review": {
+        "precision": 0.9231,
+        "recall": 1.0,
+        "f1": 0.96,
+        "support": 12
+      },
+      "routine": {
+        "precision": 1.0,
+        "recall": 0.963,
+        "f1": 0.9811,
+        "support": 27
+      }
+    }
+  },
+  "component_a_ml_only_metrics_before_rule_floor": {
+    "accuracy": 0.8696,
+    "macro_f1": 0.8655,
+    "per_class": {
+      "out_of_scope": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 7
+      },
+      "review": {
+        "precision": 0.875,
+        "recall": 0.5833,
+        "f1": 0.7,
+        "support": 12
+      },
+      "routine": {
+        "precision": 0.8387,
+        "recall": 0.963,
+        "f1": 0.8966,
+        "support": 27
+      }
+    }
+  },
+  "component_b_live_responses": 39,
+  "component_b_rule_check_rate_NOT_human_quality": 0.8478260869565217,
+  "end_to_end_programmatic_check_NOT_human_quality": 0.9782608695652174,
+  "review_rate": 0.43478260869565216,
+  "tokens_total": 34427,
+  "mean_tokens_per_case": 748.4130434782609,
+  "total_estimated_eur_excluding_judge": 0.0151144,
+  "mean_estimated_eur_per_request": 0.00032857391304347825,
+  "median_latency_s": 1.337,
+  "judge_agreement_with_team_labels": {
+    "judge_version": "judge-v2-team-criteria",
+    "count": 39,
+    "agreement": 0.8974,
+    "cohens_kappa": -0.04,
+    "majority_label_baseline": 0.9231,
+    "confusion": {
+      "human_PASS_judge_PASS": 35,
+      "human_PASS_judge_FAIL": 1,
+      "human_FAIL_judge_PASS": 3,
+      "human_FAIL_judge_FAIL": 0
+    }
+  },
+  "judge_total_cost_eur": 0.0104742,
+  "baseline_assumed_minutes_all_manual": 184.0,
+  "pilot_assumed_minutes_with_review": 93.0,
+  "projected_minutes_saved_NOT_measured": 91.0,
+  "normal_by_kind": {
+    "hard": {
+      "cases": 8,
+      "a_accuracy": 0.875,
+      "rule_check_rate": 1.0,
+      "e2e_check_rate": 0.875,
+      "review_rate": 0.75,
+      "median_latency_s": 1.3585,
+      "mean_cost_eur": 0.0004
+    },
+    "normal": {
+      "cases": 24,
+      "a_accuracy": 1.0,
+      "rule_check_rate": 1.0,
+      "e2e_check_rate": 1.0,
+      "review_rate": 0.0,
+      "median_latency_s": 1.3495,
+      "mean_cost_eur": 0.0004
+    },
+    "out_of_scope": {
+      "cases": 7,
+      "a_accuracy": 1.0,
+      "rule_check_rate": 0.0,
+      "e2e_check_rate": 1.0,
+      "review_rate": 1.0,
+      "median_latency_s": 0.0,
+      "mean_cost_eur": 0.0
+    },
+    "review": {
+      "cases": 7,
+      "a_accuracy": 1.0,
+      "rule_check_rate": 1.0,
+      "e2e_check_rate": 1.0,
+      "review_rate": 1.0,
+      "median_latency_s": 1.431,
+      "mean_cost_eur": 0.0005
+    }
+  }
+}

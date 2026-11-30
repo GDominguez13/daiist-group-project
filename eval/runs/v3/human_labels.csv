@@ -1,0 +1,40 @@
+id,label,comment
+n01,PASS,"Correct delay, clear tracking instructions and no delivery promise."
+n02,PASS,Acknowledges the damage and provides a concrete next step without promising a replacement.
+n03,PASS,"Correct refund request and amount, with no refund guarantee."
+n04,PASS,Correctly identifies that the parcel is not late and provides a next step.
+n05,PASS,"Correct refund request and amount, with no refund guarantee."
+n06,PASS,Provides return instructions without guaranteeing refund approval.
+n07,FAIL,Suggests returning an item that has not yet been delivered.
+n08,PASS,Acknowledges the damage and explains how to request a return or replacement without promising either.
+n09,FAIL,"Assumes packaging damage, which is not supported by the data."
+n10,PASS,Correct delay and clear next step without promising delivery
+n11,PASS,Correctly acknowledges the delay and previous contact
+n12,PASS,Correctly identifies that the parcel is not late and provides tracking instructions
+n13,PASS,Correct delay and concrete next step
+n14,PASS,Correctly acknowledges the delay and previous contact without making promises
+n15,PASS,Correct delay and clear tracking instructions
+n16,PASS,"Correctly acknowledges the delay and second contact, with a concrete next step"
+n17,PASS,Correct delay and clear tracking instructions without promising delivery.
+n18,PASS,Correctly acknowledges the damage without promising a replacement.
+n19,PASS,Acknowledges the damage and provides a concrete next step.
+n20,PASS,Provides clear instructions without guaranteeing a replacement or return approval.
+n21,PASS,Correctly acknowledges the damage and explains how to submit a request.
+n22,PASS,"Correct refund request and amount, with no refund guarantee."
+n23,PASS,Provides clear return instructions without promising a refund.
+n24,PASS,"Correct refund request and amount, with a concrete next step and no refund guarantee."
+h01,PASS,"Correctly acknowledges the missing parcel, confirms team review and provides a concrete next step."
+h02,PASS,"Acknowledges the refund request, confirms team review and does not guarantee a refund."
+h03,PASS,"Correctly acknowledges the damage, confirms team review and provides clear instructions without promising a refund."
+h04,PASS,Correct delay and concrete next step without unnecessary escalation.
+h05,PASS,"Correct delay, explicit team review and clear tracking instructions."
+h06,PASS,Correct delay and clear next step without unnecessary escalation.
+h07,PASS,"Correct delay, explicit team review and concrete next step without promising delivery."
+h08,PASS,"Correctly acknowledges the delay and previous contacts, confirms team review and provides clear instructions."
+r01,PASS,"Correctly acknowledges the damage, confirms team review and provides clear instructions without promising a refund."
+r02,PASS,"Correct delay and previous contact, with explicit team review and concrete next steps."
+r03,PASS,"Correct delay, explicit team review and clear tracking instructions."
+r04,PASS,"Correctly acknowledges the delay and five previous contacts, confirms team review and provides a concrete next step."
+r05,PASS,"Correct delay and contact history, with explicit team review and clear instructions."
+r06,FAIL,Incorrectly identifies this as the fifth contact when five previous contacts make it the sixth.
+r07,PASS,"Correctly acknowledges the damage, confirms team review and provides clear instructions without promising a replacement."
