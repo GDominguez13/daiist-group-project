@@ -7,7 +7,7 @@
 | First name | GitHub username | Main areas |
 |---|---|---|
 | Alejandra | alegova210 | Evaluation cases, human labels, drift reference/shifted data, Gemini retries, LLM-judge analysis |
-| | | |
+| Emilia | emiliagranjam | Failure analysis of the drafts, prompt v2 and v3, quality flags, routing safety floor, LLM judge v2, v3 evaluation and labels |
 | | | |
 | | | |
 | | | |
@@ -31,3 +31,10 @@
 | 2026-11-28 | Alejandra | Live evaluation of prompt v2 (eval/runs/v2): 39/39 live Gemini replies after raising GEMINI_MAX_ATTEMPTS to 6; the first attempt (eval/runs/v2-first) lost 11 replies to HTTP 429 rate limits |
 | 2026-11-28 | Alejandra | Labelled all 39 v2 replies blind, with the same 4 root-cause criteria as v1: 24 PASS / 15 FAIL (v1: 6 PASS / 27 FAIL). Routine cases improve a lot; all 7 review cases FAIL (explain the internal reason, no next step for the customer). Cases were shown one by one by an AI assistant; every label was decided by Alejandra |
 | 2026-11-28 | Alejandra | Ran the LLM judge on the v2 labels: agreement 71.8% (v1: 50%); still too lenient, passes 10 of 15 human FAILs |
+| 2026-11-30 | Emilia | Code review with an AI assistant: on the 39 in-scope cases the classifier alone matched the expected route in 34, the plain routing rule in 39; the classifier sent 4 of the 12 review cases to routine (380 EUR refund, 225 EUR item, 8 days late, damaged + refund). The LLM judge only received the `issue` field |
+| 2026-11-30 | Emilia | Routing safety floor (rule-floor-v1) in pipeline.py: the business rules always escalate and the classifier can only add reviews; the classifier's own label is still logged as `ml_label` (with AI assistance) |
+| 2026-11-30 | Emilia | Prompt v3 in pipeline.py: review reasons are no longer sent to Gemini (staff only), a next step for the customer while a colleague checks (`REVIEW_NEXT_STEPS`), 'you' instead of 'the customer', clearer damage facts; drafts with quality flags now go to review; 3 new unit tests (with AI assistance) |
+| 2026-11-30 | Emilia | LLM judge v2 in evaluate.py: receives the six case fields and the team's FAIL criteria, reports Cohen's kappa and the majority-label baseline (with AI assistance). On the v2 drafts (eval/runs/v2-judge2): agreement 87.2%, kappa 0.72 (judge v1: 71.8%, kappa 0.33). In-sample: the rubric was written after seeing the v2 failures |
+| 2026-11-30 | Emilia | Live evaluation of prompt v3 (eval/runs/v3): 39/39 live Gemini replies; review cases routed to review 12/12 (classifier alone 7/12); review rate 43% (v2: 35%); median latency 1.34 s; estimated 0.015 EUR for 46 cases |
+| 2026-11-30 | Emilia | Labelled all 39 v3 replies blind, with the same criteria as v2: 36 PASS / 3 FAIL (v2: 24 / 15); review cases 6/7 PASS (v2: 0/7). FAILs: n09 (a prompt v3 fact assumed packaging damage not in the data), r06 (5 previous contacts called the 'fifth' contact), n07 (unclear whether a late refund_request parcel was delivered: case definition to settle). Cases were shown one by one by an AI assistant; every label was decided by Emilia. Before labelling, the assistant had shown some v3 drafts with preliminary comments; the judge had already been run on v3, but its verdicts were not viewed until the labels were complete |
+| 2026-11-30 | Emilia | Judge v2 against the v3 labels: agreement 89.7%, below the always-PASS baseline (92.3%), kappa -0.04, 0 of 3 human FAILs caught. The judge is not reliable as a quality gate; human labels remain the reference |
