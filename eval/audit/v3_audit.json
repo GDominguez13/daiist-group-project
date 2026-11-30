@@ -1,0 +1,255 @@
+{
+  "run": "v3",
+  "warning": "Retrospective development-set comparisons; no production or independent holdout claim.",
+  "cases": 46,
+  "live_replies": 39,
+  "human_rated": 39,
+  "human_passes": 36,
+  "human_fails": 3,
+  "human_pass_rate": 0.9230769230769231,
+  "human_pass_wilson_95": [
+    0.7967892883204503,
+    0.9734926046962203
+  ],
+  "joint_confirmed_success": 42,
+  "joint_unknown_possible_success": 0,
+  "joint_success_lower": 0.9130434782608695,
+  "joint_success_upper": 0.9130434782608695,
+  "correct_rejections": 7,
+  "automated_e2e_passes": 45,
+  "judge_pairs": 39,
+  "judge_agreement": 0.8974358974358975,
+  "judge_confusion": {
+    "PASS_PASS": 35,
+    "PASS_FAIL": 1,
+    "FAIL_PASS": 3,
+    "FAIL_FAIL": 0
+  },
+  "judge_fail_recall": 0.0,
+  "existing_quality_flags": {
+    "human_fail_flagged": 0,
+    "human_pass_flagged": 0,
+    "human_fail_count": 3
+  },
+  "live_latency_seconds": {
+    "median": 1.394,
+    "p95": 37.90960000000004,
+    "max": 69.074
+  },
+  "live_mean_input_tokens": 807.3846153846154,
+  "live_mean_output_tokens": 75.35897435897436,
+  "live_mean_cost_eur": 0.00038754871794871793,
+  "all_mean_cost_eur": 0.00032857391304347825,
+  "actual_supported_final_review": 13,
+  "supported_cases": 39,
+  "routing_options": {
+    "current": {
+      "correct": 45,
+      "n": 46,
+      "accuracy": 0.9782608695652174,
+      "macro_f1": 0.9803773584905661,
+      "per_class": {
+        "routine": {
+          "tp": 26,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.9629629629629629,
+          "f1": 0.9811320754716981
+        },
+        "review": {
+          "tp": 12,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.9230769230769231,
+          "recall": 1.0,
+          "f1": 0.96
+        },
+        "out_of_scope": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "missed_reviews": 0,
+      "unnecessary_reviews": 1,
+      "supported_reviews": 13,
+      "supported_n": 39,
+      "illustrative_error_cost_units": {
+        "1": 1,
+        "5": 1,
+        "10": 1,
+        "20": 1
+      }
+    },
+    "rules_only": {
+      "correct": 46,
+      "n": 46,
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "per_class": {
+        "routine": {
+          "tp": 27,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "review": {
+          "tp": 12,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "out_of_scope": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "missed_reviews": 0,
+      "unnecessary_reviews": 0,
+      "supported_reviews": 12,
+      "supported_n": 39,
+      "illustrative_error_cost_units": {
+        "1": 0,
+        "5": 0,
+        "10": 0,
+        "20": 0
+      }
+    },
+    "hybrid": {
+      "correct": 45,
+      "n": 46,
+      "accuracy": 0.9782608695652174,
+      "macro_f1": 0.9803773584905661,
+      "per_class": {
+        "routine": {
+          "tp": 26,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.9629629629629629,
+          "f1": 0.9811320754716981
+        },
+        "review": {
+          "tp": 12,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.9230769230769231,
+          "recall": 1.0,
+          "f1": 0.96
+        },
+        "out_of_scope": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "missed_reviews": 0,
+      "unnecessary_reviews": 1,
+      "supported_reviews": 13,
+      "supported_n": 39,
+      "illustrative_error_cost_units": {
+        "1": 1,
+        "5": 1,
+        "10": 1,
+        "20": 1
+      }
+    }
+  },
+  "threshold_sweep": [
+    {
+      "score_cutoff": 0.1,
+      "review_recall": 1.0,
+      "routine_specificity": 0.4444444444444444,
+      "missed_reviews": 0,
+      "unnecessary_reviews": 15,
+      "review_count": 27
+    },
+    {
+      "score_cutoff": 0.15,
+      "review_recall": 1.0,
+      "routine_specificity": 0.7407407407407407,
+      "missed_reviews": 0,
+      "unnecessary_reviews": 7,
+      "review_count": 19
+    },
+    {
+      "score_cutoff": 0.2,
+      "review_recall": 0.8333333333333334,
+      "routine_specificity": 0.8518518518518519,
+      "missed_reviews": 2,
+      "unnecessary_reviews": 4,
+      "review_count": 14
+    },
+    {
+      "score_cutoff": 0.25,
+      "review_recall": 0.75,
+      "routine_specificity": 0.8888888888888888,
+      "missed_reviews": 3,
+      "unnecessary_reviews": 3,
+      "review_count": 12
+    },
+    {
+      "score_cutoff": 0.3,
+      "review_recall": 0.75,
+      "routine_specificity": 0.9629629629629629,
+      "missed_reviews": 3,
+      "unnecessary_reviews": 1,
+      "review_count": 10
+    },
+    {
+      "score_cutoff": 0.35,
+      "review_recall": 0.75,
+      "routine_specificity": 0.9629629629629629,
+      "missed_reviews": 3,
+      "unnecessary_reviews": 1,
+      "review_count": 10
+    },
+    {
+      "score_cutoff": 0.4,
+      "review_recall": 0.6666666666666666,
+      "routine_specificity": 0.9629629629629629,
+      "missed_reviews": 4,
+      "unnecessary_reviews": 1,
+      "review_count": 9
+    },
+    {
+      "score_cutoff": 0.5,
+      "review_recall": 0.6666666666666666,
+      "routine_specificity": 1.0,
+      "missed_reviews": 4,
+      "unnecessary_reviews": 0,
+      "review_count": 8
+    },
+    {
+      "score_cutoff": 0.6,
+      "review_recall": 0.5,
+      "routine_specificity": 1.0,
+      "missed_reviews": 6,
+      "unnecessary_reviews": 0,
+      "review_count": 6
+    },
+    {
+      "score_cutoff": 0.7,
+      "review_recall": 0.3333333333333333,
+      "routine_specificity": 1.0,
+      "missed_reviews": 8,
+      "unnecessary_reviews": 0,
+      "review_count": 4
+    }
+  ]
+}

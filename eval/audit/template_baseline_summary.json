@@ -1,0 +1,28 @@
+{
+  "baseline_version": "policy-template-v1-ai-assisted-development",
+  "cases": 46,
+  "routing_correct": 46,
+  "routing_accuracy": 1.0,
+  "supported": 39,
+  "required_reviews": 12,
+  "required_reviews_detected": 12,
+  "supported_reviews": 12,
+  "correct_rejections": 7,
+  "supported_structural_warnings": 0,
+  "supported_human_ratings": 0,
+  "external_api_calls": 0,
+  "external_tokens": 0,
+  "external_api_cost_eur": 0,
+  "local_compute_only": {
+    "repetitions": 4600,
+    "median_microseconds": 4.333,
+    "p95_microseconds": 4.666
+  },
+  "limitations": [
+    "Post-hoc templates written with knowledge of failure modes; same development cases, not a held-out test.",
+    "No human quality or human timing measurements for this comparator. Structural warnings are not quality labels.",
+    "Local compute excludes UI, logging, approval and operator work; not comparable to total human handling time.",
+    "External API cost zero does not mean total cost zero.",
+    "Manual workflow financial projections are assumed, not observed."
+  ]
+}
