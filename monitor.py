@@ -9,6 +9,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from ops_health import extend_summary, extend_quality
 
 ROOT = Path(__file__).resolve().parent
 REFERENCE_FILE = ROOT / "monitoring" / "reference_features.csv"
@@ -84,12 +85,13 @@ def quality(logs: pd.DataFrame, freq: str = "h") -> pd.DataFrame:
     })
     if "f_confidence" in df:
         signals["mean classifier confidence"] = df["f_confidence"].astype(float).resample(freq).mean()
-    return signals.reset_index(names="time").melt("time", var_name="signal", value_name="value").dropna()
+    base = signals.reset_index(names="time").melt("time", var_name="signal", value_name="value").dropna()
+    return extend_quality(logs, base, freq)
 
 
 def summary(logs: pd.DataFrame) -> pd.DataFrame:
     if logs.empty:
-        return pd.DataFrame({"metric": ["requests", "feedback"], "value": ["0", "0"]})
+        return extend_summary(logs, pd.DataFrame({"metric": ["requests", "feedback"], "value": ["0", "0"]}))
     rated = logs["feedback"].dropna().astype(float)
     stats = {
         "requests": len(logs),
@@ -101,7 +103,7 @@ def summary(logs: pd.DataFrame) -> pd.DataFrame:
         "total tokens": int(logs["tokens"].sum()),
         "total estimated API cost (€)": round(float(logs["cost_eur"].sum()), 6),
     }
-    return pd.DataFrame({"metric": list(stats), "value": [str(x) for x in stats.values()]})
+    return extend_summary(logs, pd.DataFrame({"metric": list(stats), "value": [str(x) for x in stats.values()]}))
 
 
 def alerts(logs: pd.DataFrame, reference: pd.DataFrame | None) -> list[str]:
