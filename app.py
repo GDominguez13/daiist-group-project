@@ -61,6 +61,12 @@ def assess(raw_input: str):
                f"Prompt variant: `{b.get('prompt_variant','none')}` · "
                f"Latency: {record['latency_s']:.3f} s · Tokens: {record['tokens']} · "
                f"Estimated API cost: €{record['cost_eur']:.6f}")
+    policy = record.get("bandit_decision", {})
+    if policy.get("policy_version") not in (None, "off"):
+        status += (f"\n\n**Adaptive style:** {policy['selected']} ({policy['strategy']}); "
+                   f"current preference: {policy['greedy']}. "
+                   f"Eligible ratings: {sum(c['rated'] for c in policy['counts'].values())}; "
+                   f"feedback source: {policy['source']}.")
     flags = b.get("quality_flags", [])
     if flags:
         status += "\n\n**Automated quality warnings:** " + ", ".join(str(flag) for flag in flags) + ". Staff must investigate."
@@ -105,7 +111,9 @@ def run_form(issue,days,contacts,value,damaged,refund):
         decision = route_card("routine","Routine case","Check the suggested draft before sending it. No message has been sent.")
     risk = "Not applicable" if a["label"] == "out_of_scope" else f"{a['review_probability']:.0%}"
     metrics = cards([("Review score (uncalibrated)",risk),("Latency",f"{record['latency_s']:.2f} s"),("Tokens",record["tokens"]),("Estimated cost",f"€{record['cost_eur']:.5f}")])
-    return decision,reply,metrics,raw,a,status,rid,"Rate the latest draft after checking it."
+    eligible = mode == "gemini_agent"
+    feedback_text = "Rate the latest live draft after checking it." if eligible else "Feedback disabled for non-live replies."
+    return decision,reply,metrics,raw,a,status,rid if eligible else "",feedback_text
 
 
 def on_feedback(rid,value):
@@ -181,12 +189,20 @@ with gr.Blocks(title=TITLE) as demo:
                     return (*values,EMPTY,"","","",None,"","","Assess the new case before rating.")
                 return choose
             button.click(make_choice(example),inputs=None,outputs=inputs+[decision,reply,metrics,assessed,out_a,status,rid,feedback],api_name=False)
+        def clear_assessment():
+            return EMPTY,"","","",None,"","","Assess the edited case before rating."
+        for field in inputs:
+            field.input(clear_assessment, inputs=None, outputs=[decision,reply,metrics,assessed,out_a,status,rid,feedback],api_name=False)
         run_button.click(run_form,inputs,[decision,reply,metrics,assessed,out_a,status,rid,feedback],api_name=False)
         up.click(lambda request_id:on_feedback(request_id,1),rid,feedback,api_name=False)
         down.click(lambda request_id:on_feedback(request_id,-1),rid,feedback,api_name=False)
         api_input=gr.Textbox(visible=False)
         api_button=gr.Button(visible=False)
-        api_button.click(on_run,api_input,[out_a,reply,status,rid],api_name="run")
+        api_route=gr.JSON(visible=False)
+        api_reply=gr.Textbox(visible=False)
+        api_status=gr.Markdown(visible=False)
+        api_id=gr.Textbox(visible=False)
+        api_button.click(on_run,api_input,[api_route,api_reply,api_status,api_id],api_name="run")
     with gr.Tab("Monitoring") as monitoring_tab:
         gr.Markdown("## Operations overview\nActual logged requests and user feedback. Thresholds are provisional; feedback is not verified correctness.")
         refresh=gr.Button("Refresh monitoring",variant="primary")
@@ -203,7 +219,7 @@ with gr.Blocks(title=TITLE) as demo:
             drift_table=gr.Dataframe(label=f"PSI · last {monitor.WINDOW} requests",interactive=False)
         with gr.Accordion("Experimental prompt feedback / optional RL",open=False):
             bandit_table=gr.Dataframe(label="Observed feedback from live agent requests",interactive=False)
-            gr.Markdown("Ratings may be biased; a reward score alone does not establish improved quality.")
+            gr.Markdown("Reward scores use live replies from the current model, prompt and routing version only. The greedy preference is the highest smoothed score; 10% of enabled selections explore. Ratings may be biased and do not establish correctness.")
         monitored=[dashboard,alert_box,summary_table,quality_plot,drift_table,bandit_table]
         refresh.click(on_refresh,None,monitored,api_name=False)
         monitoring_tab.select(on_refresh,None,monitored,api_name=False)

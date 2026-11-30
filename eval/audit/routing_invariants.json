@@ -1,0 +1,38 @@
+{
+  "grid_cases": 2880,
+  "mandatory_cases": 2637,
+  "mandatory_missed": 0,
+  "optional_cases": 243,
+  "optional_ml_escalations": 35,
+  "label_consistency_violations": 0,
+  "invalid_accepted": 0,
+  "invalid_tested": 13,
+  "score_monotonicity_diagnostic": {
+    "days_late": {
+      "adjacent_pairs": 2400,
+      "score_decreases": 0
+    },
+    "previous_contacts": {
+      "adjacent_pairs": 2304,
+      "score_decreases": 0
+    },
+    "item_value_eur": {
+      "adjacent_pairs": 2400,
+      "score_decreases": 0
+    },
+    "damaged": {
+      "adjacent_pairs": 1440,
+      "score_decreases": 0
+    },
+    "refund_requested": {
+      "adjacent_pairs": 1440,
+      "score_decreases": 0
+    }
+  },
+  "failures": [],
+  "configuration": {
+    "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+    "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+  },
+  "limitations": "AI-designed exhaustive synthetic policy grid. No independent human labels, no Gemini replies, no production generalization claim. Optional reviews are not automatically errors."
+}

@@ -124,36 +124,15 @@ def alerts(logs: pd.DataFrame, reference: pd.DataFrame | None) -> list[str]:
 
 
 def prompt_feedback(logs: pd.DataFrame) -> pd.DataFrame:
-    """Observed live thumbs by bandit prompt variant (not causal evaluation)."""
-    variants = ("concise", "empathetic", "steps")
-    rows = []
-    for variant in variants:
-        matched = []
-        if not logs.empty:
-            for rec in logs.to_dict(orient="records"):
-                version_info = rec.get("versions")
-                output_info = rec.get("outputs")
-                if not isinstance(version_info, dict) or not isinstance(output_info, dict):
-                    continue
-                if version_info.get("prompt_variant") != variant:
-                    continue
-                if (output_info.get("component_b") or {}).get("mode") != "gemini_agent":
-                    continue
-                matched.append(rec)
-        votes = []
-        for rec in matched:
-            try:
-                vote = int(rec.get("feedback"))
-            except (TypeError, ValueError):
-                continue
-            if vote in (-1, 1):
-                votes.append(vote)
-        likes = sum(v == 1 for v in votes)
-        rows.append({
-            "prompt_variant": variant,
-            "live_requests": len(matched),
-            "rated_requests": len(votes),
-            "thumbs_up_share": round(likes / len(votes), 3) if votes else float("nan"),
-            "smoothed_bandit_reward": round((likes + 1) / (len(votes) + 2), 3),
-        })
-    return pd.DataFrame(rows)
+    """Exactly the same version scope and reward calculation as selection."""
+    from bandit_policy import summarize, VARIANTS
+    import pipeline
+    counts, greedy = summarize(logs.to_dict(orient="records"), pipeline.bandit_scope())
+    return pd.DataFrame([{
+        "prompt_variant": v, "live_requests": counts[v]["live"],
+        "rated_requests": counts[v]["rated"],
+        "thumbs_up_share": (round(counts[v]["positive"] / counts[v]["rated"], 3)
+                            if counts[v]["rated"] else float("nan")),
+        "smoothed_bandit_reward": round(counts[v]["score"], 3),
+        "greedy_preference": v == greedy,
+    } for v in VARIANTS])

@@ -41,43 +41,30 @@ PROMPT_VARIANTS = {
 BANDIT_EPSILON = 0.10  # PROVISIONAL exploration policy; justify in REPORT.md.
 
 
-def choose_prompt_variant() -> str:
-    """Optional epsilon-greedy bandit using actual 👍/👎 in app logs.
+def bandit_scope() -> dict:
+    return {"component_a": f"{MODEL_VERSION}+{ROUTING_VERSION}",
+            "component_b": f"{os.environ.get('GEMINI_MODEL', GEMINI_MODEL)}/{PROMPT_VERSION}"}
 
-    Enabled only by ENABLE_BANDIT=1. Unrated and offline-mode examples provide
-    NO reward. The next request reads latest log feedback and changes the policy.
-    """
-    if os.environ.get("ENABLE_BANDIT", "0") != "1":
-        return "concise"
-    try:
-        import logbook  # lazy: avoids a dependency for headless pipeline testing
-        logs = logbook.load()
-    except Exception:  # empty or unavailable log store: safe cold start
-        logs = None
-    scores = {name: [0, 0] for name in PROMPT_VARIANTS}
-    if logs is not None and not logs.empty:
-        for rec in logs.to_dict(orient="records"):
-            rated = rec.get("feedback")
-            version_info = rec.get("versions")
-            response_info = rec.get("outputs")
-            if not isinstance(version_info, dict) or not isinstance(response_info, dict):
-                continue
-            variant = version_info.get("prompt_variant")
-            component = response_info.get("component_b") or {}
-            if variant not in scores or component.get("mode") != "gemini_agent":
-                continue
-            try:
-                reward = int(rated)
-            except (ValueError, TypeError):
-                continue
-            if reward in (-1, 1):
-                scores[variant][0] += 1 if reward == 1 else 0
-                scores[variant][1] += 1
-    rng = random.SystemRandom()
-    if rng.random() < BANDIT_EPSILON:
-        return rng.choice(list(PROMPT_VARIANTS))
-    return max(PROMPT_VARIANTS, key=lambda name: ((scores[name][0] + 1) / (scores[name][1] + 2),
-                                                  -list(PROMPT_VARIANTS).index(name)))
+
+def choose_prompt_decision() -> dict:
+    from bandit_policy import select
+    enabled = os.environ.get("ENABLE_BANDIT", "0") == "1"
+    records, source = [], "disabled"
+    if enabled:
+        try:
+            import logbook
+            records = logbook.load().to_dict(orient="records")
+            source = "logs"
+        except Exception:
+            source = "unavailable"
+    return select(records, bandit_scope(), enabled=enabled,
+                  epsilon=BANDIT_EPSILON, rng=random.SystemRandom(), source=source)
+
+
+def choose_prompt_variant() -> str:
+    """Compatibility helper; the pipeline records the full decision instead."""
+    return choose_prompt_decision()["selected"]
+
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 VERSIONS = {"component_a": f"{MODEL_VERSION}+{ROUTING_VERSION}", "component_b": f"{GEMINI_MODEL}/{PROMPT_VERSION}"}
 # These are DEMONSTRATION choices, not academically justified thresholds.
@@ -600,7 +587,8 @@ def run(raw_input: str) -> dict:
                 "versions": dict(VERSIONS), "review": True, "tokens": 0, "cost_eur": 0.0}
 
     a = component_a(row)
-    variant = choose_prompt_variant()
+    decision = choose_prompt_decision()
+    variant = decision["selected"]
     try:
         b = component_b(row, a, variant)
     except (RuntimeError, ValueError) as exc:
@@ -629,7 +617,8 @@ def run(raw_input: str) -> dict:
         "features": features,
         "outputs": {"component_a": a, "component_b": b},
         "versions": {"component_a": f"{MODEL_VERSION}+{ROUTING_VERSION}", "component_b": f"{os.environ.get('GEMINI_MODEL', GEMINI_MODEL)}/{PROMPT_VERSION}",
-                     "prompt_variant": variant, "bandit": "epsilon-greedy-v1" if os.environ.get("ENABLE_BANDIT") == "1" else "off"},
+                     "prompt_variant": variant, "bandit": decision["policy_version"]},
+        **({"bandit_decision": decision} if decision["policy_version"] != "off" else {}),
         "review": bool(should_review),
         "tokens": int(b["tokens"]),
         "cost_eur": float(b["cost_eur"]),
