@@ -1,0 +1,24 @@
+# Additional key-free unit tests. The professor's manual verify workflow is unchanged.
+name: Offline unit tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DEMO_MODE: '1'
+      ENABLE_BANDIT: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - run: uv run python -m unittest discover -s tests -v
+      - run: uv run python main.py drift-demo
+      - run: uv run python eval/routing_invariants.py --out /tmp/parcelpilot-routing-invariants.json

@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class TestParcelPilot(unittest.TestCase):
     def test_contract_without_key(self):
-        with patch.dict(os.environ, {"DEMO_MODE": "1"}):
+        with patch.dict(os.environ, {"DEMO_MODE": "1", "ENABLE_BANDIT": "0"}):
             record = pipeline.run(pipeline.EXAMPLE)
         self.assertEqual(set(record), {"input_summary", "features", "outputs", "versions", "review", "tokens", "cost_eur"})
         self.assertIn("component_a", record["outputs"])
@@ -147,7 +147,7 @@ class TestParcelPilot(unittest.TestCase):
     def test_bandit_uses_feedback(self):
         import logbook
         data = pd.DataFrame([{
-            "versions": {"prompt_variant": "concise"},
+            "versions": {**pipeline.bandit_scope(), "prompt_variant": "concise"},
             "outputs": {"component_b": {"mode": "gemini_agent"}},
             "feedback": -1,
         }])
