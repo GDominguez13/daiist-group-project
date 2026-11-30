@@ -1,0 +1,47 @@
+id,kind,expected,saved,rules_only,hybrid,mandatory_reasons,human_label,live
+n01,normal,routine,routine,routine,routine,,PASS,True
+n02,normal,routine,routine,routine,routine,,PASS,True
+n03,normal,routine,routine,routine,routine,,PASS,True
+n04,normal,routine,routine,routine,routine,,PASS,True
+n05,normal,routine,routine,routine,routine,,PASS,True
+n06,normal,routine,routine,routine,routine,,PASS,True
+n07,normal,routine,routine,routine,routine,,FAIL,True
+n08,normal,routine,routine,routine,routine,,PASS,True
+n09,normal,routine,routine,routine,routine,,FAIL,True
+n10,normal,routine,routine,routine,routine,,PASS,True
+n11,normal,routine,routine,routine,routine,,PASS,True
+n12,normal,routine,routine,routine,routine,,PASS,True
+n13,normal,routine,routine,routine,routine,,PASS,True
+n14,normal,routine,routine,routine,routine,,PASS,True
+n15,normal,routine,routine,routine,routine,,PASS,True
+n16,normal,routine,routine,routine,routine,,PASS,True
+n17,normal,routine,routine,routine,routine,,PASS,True
+n18,normal,routine,routine,routine,routine,,PASS,True
+n19,normal,routine,routine,routine,routine,,PASS,True
+n20,normal,routine,routine,routine,routine,,PASS,True
+n21,normal,routine,routine,routine,routine,,PASS,True
+n22,normal,routine,routine,routine,routine,,PASS,True
+n23,normal,routine,routine,routine,routine,,PASS,True
+n24,normal,routine,routine,routine,routine,,PASS,True
+h01,hard,review,review,review,review,missing parcel,PASS,True
+h02,hard,review,review,review,review,item value of at least EUR 220,PASS,True
+h03,hard,review,review,review,review,damage combined with refund request,PASS,True
+h04,hard,routine,routine,routine,routine,,PASS,True
+h05,hard,review,review,review,review,item value of at least EUR 220,PASS,True
+h06,hard,routine,routine,routine,routine,,PASS,True
+h07,hard,review,review,review,review,delay of at least 8 days,PASS,True
+h08,hard,routine,review,routine,review,,PASS,True
+r01,review,review,review,review,review,item value of at least EUR 220; damage combined with refund request,PASS,True
+r02,review,review,review,review,review,missing parcel,PASS,True
+r03,review,review,review,review,review,item value of at least EUR 220,PASS,True
+r04,review,review,review,review,review,at least 3 previous contacts,PASS,True
+r05,review,review,review,review,review,delay of at least 8 days,PASS,True
+r06,review,review,review,review,review,missing parcel; delay of at least 8 days; at least 3 previous contacts; item value of at least EUR 220,FAIL,True
+r07,review,review,review,review,review,item value of at least EUR 220,PASS,True
+o01,out_of_scope,out_of_scope,out_of_scope,out_of_scope,out_of_scope,,,False
+o02,out_of_scope,out_of_scope,out_of_scope,out_of_scope,out_of_scope,,,False
+o03,out_of_scope,out_of_scope,out_of_scope,out_of_scope,out_of_scope,,,False
+o04,out_of_scope,out_of_scope,out_of_scope,out_of_scope,out_of_scope,,,False
+o05,out_of_scope,out_of_scope,out_of_scope,out_of_scope,out_of_scope,,,False
+o06,out_of_scope,out_of_scope,out_of_scope,out_of_scope,out_of_scope,,,False
+o07,out_of_scope,out_of_scope,out_of_scope,out_of_scope,out_of_scope,,,False
