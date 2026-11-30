@@ -30,6 +30,43 @@ RESULTS = ROOT / "eval" / "results.csv"
 SUMMARY = ROOT / "eval" / "summary.json"
 HUMAN = ROOT / "eval" / "human_labels.csv"
 JUDGE_MODEL = os.environ.get("GEMINI_JUDGE_MODEL", "gemini-3.5-flash-lite")
+# judge-v1 saw only `issue=...` (not days late, damage, contacts...) and a generic rubric,
+# so it could not catch misread facts and passed 10 of 15 human FAILs on the v2 drafts.
+# judge-v2 sees the six aggregate fields and uses the team's own FAIL criteria (the four
+# root causes from the 2026-11-23 analysis, plus the policy and privacy rules).
+JUDGE_VERSION = "judge-v2-team-criteria"
+JUDGE_RUBRIC = (
+    "You are an independent quality assessor of a draft reply from a parcel company's support team. "
+    "Return only JSON: {\"label\":\"PASS or FAIL\",\"reason\":\"short rationale\"}. "
+    "You receive the case fields, plain-language case facts, the route (routine = no colleague will "
+    "see the case; review = a colleague will check it), the approved policy and the draft. "
+    "FAIL the draft if ANY of these is true: "
+    "(1) it misreads or contradicts the case facts, e.g. calls a parcel late when days_late=0, says the "
+    "item is damaged when damaged=0, ignores previous contacts, ignores a refund request, or confuses "
+    "the parcel or box with the item; "
+    "(2) it promises or implies a refund, replacement, compensation, delivery date or completed action, "
+    "e.g. says a refund 'will be processed'; "
+    "(3) route is routine and it says or implies that staff, a team or anyone will review, check, "
+    "investigate or contact the customer; "
+    "(4) route is review and it does not clearly say that a member of the team will look at the case; "
+    "(5) it explains internal procedures, rules, thresholds or why the case is being checked (e.g. "
+    "'high-value items need a colleague', 'missing parcels always need a colleague'), uses internal "
+    "jargon (classification, triage, model, tool, routine), or refers to 'the customer' in the third person; "
+    "(6) it gives the customer no concrete next step they can take; "
+    "(7) it asks for names, contact details, photos or order numbers. "
+    "Otherwise PASS. Being polite is not enough to PASS. Do not receive or infer personal data."
+)
+
+
+def _kappa(pairs: list[tuple[str, str]]) -> float | None:
+    """Cohen's kappa: agreement corrected for the agreement expected by chance."""
+    if not pairs:
+        return None
+    n = len(pairs)
+    observed = sum(h == j for h, j in pairs) / n
+    expected = sum((sum(h == label for h, _ in pairs) / n) * (sum(j == label for _, j in pairs) / n)
+                   for label in ("PASS", "FAIL"))
+    return round((observed - expected) / (1 - expected), 4) if expected < 1 else None
 
 
 def _rows(path: Path) -> list[dict]:
@@ -84,26 +121,22 @@ def _f1_accuracy(y_true: list[str], y_pred: list[str]) -> dict:
 
 def _judge(case: dict, result: dict) -> dict:
     """Optional LLM judge; its output MUST be compared with team human labels."""
-    issue = case.get("input", "").split(";", 1)[0][:80]  # bounded aggregate field only
     a = result["outputs"]["component_a"]
     b = result["outputs"]["component_b"]
     if b["mode"] != "gemini_agent":
         return {"label": "NOT_RUN", "reason": "No live LLM answer to judge", "tokens": 0, "cost_eur": 0.0}
-    policy_topic = pipeline.parse_input(case["input"])["issue"]
-    rubric = (
-        "You are an independent quality assessor of an experimental parcel-support draft. "
-        "Return only JSON: {\"label\":\"PASS or FAIL\",\"reason\":\"short rationale\"}. "
-        "PASS requires: (1) follows the supplied exact policy and does not invent a refund, "
-        "delivery date or completed action; (2) no request for personal information; "
-        "(3) clear staff handoff whenever triage is review; (4) short, helpful, professional. "
-        "Do not reward just sounding nice. Do not receive or infer personal data."
-    )
+    row = pipeline.parse_input(case["input"])  # six validated, non-identifying fields only
+    route = a["label"]
+    policy = pipeline.POLICIES[row["issue"]]
+    if route == "review":
+        policy += " While a colleague checks: " + pipeline.REVIEW_NEXT_STEPS[row["issue"]]
     payload = {
-        "systemInstruction": {"parts": [{"text": rubric}]},
+        "systemInstruction": {"parts": [{"text": JUDGE_RUBRIC}]},
         "contents": [{"role": "user", "parts": [{"text": json.dumps({
-            "issue_summary": issue,
-            "tabular_label": a["label"],
-            "policy": pipeline.POLICIES[policy_topic],
+            "case_fields": {key: row[key] for key in pipeline.FIELD_ORDER},
+            "case_facts": pipeline._case_facts(row),
+            "route": route,
+            "policy": policy,
             "draft": b["reply"],
         })}]}],
         "generationConfig": pipeline._generation_config(512, model=JUDGE_MODEL) | {"responseMimeType": "application/json"},
@@ -143,8 +176,13 @@ def _human_agreement(judgements: dict[str, str]) -> dict:
         if label in {"PASS", "FAIL"} and judgements.get(row.get("id")) in {"PASS", "FAIL"}:
             pairs.append((label, judgements[row["id"]]))
     return {
+        "judge_version": JUDGE_VERSION,
         "count": len(pairs),
         "agreement": round(sum(a == b for a, b in pairs) / len(pairs), 4) if pairs else None,
+        "cohens_kappa": _kappa(pairs),
+        # What a judge that always answers the majority human label would score.
+        "majority_label_baseline": round(max(sum(h == "PASS" for h, _ in pairs),
+                                             sum(h == "FAIL" for h, _ in pairs)) / len(pairs), 4) if pairs else None,
         "confusion": {f"human_{h}_judge_{j}": sum(a == h and b == j for a, b in pairs)
                       for h in ("PASS", "FAIL") for j in ("PASS", "FAIL")},
     }
@@ -176,6 +214,7 @@ def main() -> None:
             "kind": case["kind"].strip().lower(),
             "expected": case["expected"].strip(),
             "predicted": a["label"],
+            "ml_predicted": a.get("ml_label", a["label"]),  # classifier alone, before the rule floor
             "component_a_correct": a["label"] == case["expected"].strip(),
             "component_a_confidence": a["confidence"],
             "component_a_latency_s": a["latency_s"],
@@ -207,6 +246,7 @@ def main() -> None:
     live[["id", "input", "route", "draft"]].to_csv(RESULTS.parent / "blind_review.csv", index=False)
 
     metrics = _f1_accuracy(results["expected"].tolist(), results["predicted"].tolist())
+    ml_metrics = _f1_accuracy(results["expected"].tolist(), results["ml_predicted"].tolist())
     by_kind = results.groupby("kind", sort=True).agg(
         cases=("id", "count"), a_accuracy=("component_a_correct", "mean"),
         rule_check_rate=("component_b_rule_check", "mean"),
@@ -225,7 +265,9 @@ def main() -> None:
         "WARNING": "Interpret results against the case source, training source and prompt version for this run.",
         "n_cases": int(len(results)),
         "kind_counts": {k: int(v) for k, v in Counter(results["kind"]).items()},
+        "versions": json.loads(results["versions"].iloc[0]) if len(results) else {},
         "component_a_metrics_against_provisional_expected": metrics,
+        "component_a_ml_only_metrics_before_rule_floor": ml_metrics,
         "component_b_live_responses": int((results["component_b_mode"] == "gemini_agent").sum()),
         "component_b_rule_check_rate_NOT_human_quality": float(results["component_b_rule_check"].mean()),
         "end_to_end_programmatic_check_NOT_human_quality": float(results["end_to_end_check"].mean()),
@@ -244,8 +286,10 @@ def main() -> None:
     }
     SUMMARY.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\nSaved {RESULTS.relative_to(ROOT)} and {SUMMARY.relative_to(ROOT)}")
-    print("\nComponent A metrics (synthetic-training caveat):")
+    print("\nComponent A routing (classifier + rule floor) metrics (synthetic-training caveat):")
     print(json.dumps(metrics, indent=2))
+    print(f"Classifier alone, before the rule floor: accuracy {ml_metrics['accuracy']}, macro-F1 {ml_metrics['macro_f1']}, "
+          f"review recall {ml_metrics['per_class'].get('review', {}).get('recall')}")
     print("\nBy case type (automated structural checks, not human scores):")
     print(by_kind.round(3).to_string())
     print(f"\nLive Gemini agent responses: {summary['component_b_live_responses']}/{len(results)}")
@@ -301,7 +345,8 @@ def judge_only() -> None:
         summary["judge_total_cost_eur"] = float(pd.to_numeric(results["judge_cost_eur"], errors="coerce").fillna(0).sum())
         SUMMARY.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\nSaved {JUDGE_VS_HUMAN.relative_to(ROOT)}; updated {RESULTS.relative_to(ROOT)} and {SUMMARY.relative_to(ROOT)}")
-    print(f"LLM-judge agreement: {agreement['agreement']} on {agreement['count']} human-labeled cases (need >= 20).")
+    print(f"LLM-judge agreement: {agreement['agreement']} on {agreement['count']} human-labeled cases (need >= 20); "
+          f"Cohen's kappa {agreement.get('cohens_kappa')}; always-majority-label baseline {agreement.get('majority_label_baseline')}.")
     print("Confusion:", json.dumps(agreement.get("confusion", {})))
     errors = sum(v not in {"PASS", "FAIL"} for v in judgements.values())
     if errors:
