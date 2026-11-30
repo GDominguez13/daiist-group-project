@@ -77,6 +77,51 @@ class TestParcelPilot(unittest.TestCase):
         self.assertGreater(result["cost_eur"], 0.0)
         self.assertFalse(result["review"])
 
+    def test_rule_floor_escalates_what_the_classifier_misses(self):
+        # Eval case h05: 225 EUR is above the 220 EUR rule; the classifier alone says routine.
+        a = pipeline.component_a(pipeline.parse_input(
+            "issue=late_delivery; days_late=3; previous_contacts=0; item_value_eur=225; damaged=0; refund_requested=0"))
+        self.assertEqual(a["ml_label"], "routine")
+        self.assertEqual(a["label"], "review")
+        self.assertTrue(a["forced_review"])
+        self.assertIn("high value", a["rule_reasons"][0])
+
+    def test_review_reasons_never_reach_gemini(self):
+        calls = []
+
+        def fake_api(payload):
+            calls.append(payload)
+            if len(calls) == 1:
+                return {"candidates": [{"content": {"role": "model", "parts": [
+                    {"functionCall": {"name": "lookup_policy", "args": {"issue": "late_delivery"}}}]}}]}
+            return {"candidates": [{"content": {"role": "model", "parts": [
+                {"text": "A member of our support team will look at your case. You do not need to contact us again."}]}}]}
+
+        raw = "issue=late_delivery; days_late=3; previous_contacts=0; item_value_eur=225; damaged=0; refund_requested=0"
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "MOCK_KEY", "DEMO_MODE": "0"}), \
+                patch.object(pipeline, "_api_request", side_effect=fake_api):
+            result = pipeline.run(raw)
+        self.assertTrue(result["review"])
+        sent = str(calls)
+        self.assertNotIn("high value", sent)
+        self.assertIn("next_step_while_a_colleague_checks", sent)
+        self.assertIn("high value", result["outputs"]["component_b"]["review_reasons"][0])
+
+    def test_flagged_routine_draft_goes_to_review(self):
+        def fake_api(payload):
+            if "contents" in payload and len(payload["contents"]) == 1:
+                return {"candidates": [{"content": {"role": "model", "parts": [
+                    {"functionCall": {"name": "lookup_policy", "args": {"issue": "late_delivery"}}}]}}]}
+            return {"candidates": [{"content": {"role": "model", "parts": [
+                {"text": "Our team will check the case for the customer."}]}}]}
+
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "MOCK_KEY", "DEMO_MODE": "0"}), \
+                patch.object(pipeline, "_api_request", side_effect=fake_api):
+            result = pipeline.run(pipeline.EXAMPLE)
+        self.assertEqual(result["outputs"]["component_a"]["label"], "routine")
+        self.assertIn("staff_promise_in_routine", result["outputs"]["component_b"]["quality_flags"])
+        self.assertTrue(result["review"])
+
     def test_api_error_fails_closed(self):
         with patch.dict(os.environ, {"GEMINI_API_KEY": "MOCK", "DEMO_MODE": "0"}), patch.object(
             pipeline, "_api_request", side_effect=RuntimeError("Test API outage")

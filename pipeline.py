@@ -26,7 +26,13 @@ FIELD_ORDER = ("issue", "days_late", "previous_contacts", "item_value_eur", "dam
 FIELDS = set(FIELD_ORDER)
 TRAINING_FILE = Path(__file__).resolve().parent / "data" / "train.csv"
 MODEL_VERSION = "team-labeled-tabular-logreg-v1" if TRAINING_FILE.is_file() else "synthetic-logreg-v1-NOT-VALIDATED"
-PROMPT_VERSION = "gemini-tools-policy-v2"
+PROMPT_VERSION = "gemini-tools-policy-v3"
+# v1 routing: the classifier alone decided. In the 2026-11-28 evaluation it sent 4 of the
+# 12 cases that need review to "routine" (380 EUR refund, 225 EUR item, 8 days late,
+# damaged + refund), because it is a linear model imitating threshold rules. From
+# rule-floor-v1 on, the business rules ALWAYS escalate and the classifier can only ADD
+# reviews (its gray zone). The classifier's own label is still logged as `ml_label`.
+ROUTING_VERSION = "rule-floor-v1"
 PROMPT_VARIANTS = {
     "concise": "Write a short direct reply, about 2 sentences.",
     "empathetic": "Use a warm, respectful tone while remaining factual, about 3 sentences.",
@@ -73,7 +79,7 @@ def choose_prompt_variant() -> str:
     return max(PROMPT_VARIANTS, key=lambda name: ((scores[name][0] + 1) / (scores[name][1] + 2),
                                                   -list(PROMPT_VARIANTS).index(name)))
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
-VERSIONS = {"component_a": MODEL_VERSION, "component_b": f"{GEMINI_MODEL}/{PROMPT_VERSION}"}
+VERSIONS = {"component_a": f"{MODEL_VERSION}+{ROUTING_VERSION}", "component_b": f"{GEMINI_MODEL}/{PROMPT_VERSION}"}
 # These are DEMONSTRATION choices, not academically justified thresholds.
 REVIEW_THRESHOLD = 0.60
 UNCERTAIN_LOW, UNCERTAIN_HIGH = 0.40, 0.60
@@ -109,6 +115,28 @@ POLICIES = {
     ),
 }
 
+# v3: what the customer can do WHILE a colleague checks the case. In v2 all 7 review
+# replies failed the team's labels because they explained the internal reason and gave
+# the customer nothing to do. Team business choices: confirm or change them.
+REVIEW_NEXT_STEPS = {
+    "late_delivery": (
+        "The customer does not need to contact us again: we will reply to this message. "
+        "Meanwhile they can keep following the parcel with the tracking link in their shipping confirmation email."
+    ),
+    "damaged_item": (
+        "The customer should keep the item and its packaging and not send anything back yet; "
+        "we will reply to this message with what to do next."
+    ),
+    "missing_parcel": (
+        "The customer does not need to contact us again: we will reply to this message. "
+        "Meanwhile they can check with neighbours or the building's reception and keep an eye on the tracking link."
+    ),
+    "refund_request": (
+        "The customer should not start a return or send the item back yet; "
+        "we will reply to this message with what to do next."
+    ),
+}
+
 # Same thresholds as the routing rule the classifier was trained on, so the reason
 # given to the customer matches why the case was escalated.
 REVIEW_RULES = (
@@ -127,16 +155,26 @@ INTERNAL_JARGON = re.compile(
 STAFF_PROMISE = re.compile(r"(staff|colleague|team|agent|specialist|someone)\b.{0,40}\b(review|check|look|investigat|contact)", re.I)
 
 
+def _rule_hits(row: dict) -> list[str]:
+    """Business rules that always send a case to a colleague (the routing safety floor)."""
+    return [text.format(**row) for rule, text in REVIEW_RULES if rule(row)]
+
+
 def _review_reasons(row: dict, a: dict) -> list[str]:
-    reasons = [text.format(**row) for rule, text in REVIEW_RULES if rule(row)]
+    """Reasons for STAFF only. Never sent to Gemini or shown to the customer (prompt v3)."""
+    reasons = _rule_hits(row)
     if not reasons and a["label"] == "review":
-        reasons.append("the details of this case need a closer look")
+        reasons.append("the classifier is unsure about this case (gray zone)")
     return reasons
 
 
 def _case_facts(row: dict) -> list[str]:
     """Turn the raw numbers into plain facts so the LLM does not misread them."""
     facts = []
+    if row["issue"] == "damaged_item" and not row["damaged"]:
+        # v2 case n09: the reply said the item arrived damaged when only the box was.
+        facts.append("Only the box or packaging was reported damaged: the item itself is NOT marked as "
+                     "damaged, so do not say the item arrived damaged.")
     if row["issue"] == "late_delivery" and row["days_late"] == 0:
         facts.append("The parcel is NOT late: it is still within its delivery window.")
     elif row["days_late"] > 0:
@@ -145,7 +183,7 @@ def _case_facts(row: dict) -> list[str]:
         facts.append(f"The customer has already contacted us {row['previous_contacts']} time(s) "
                      "about this; acknowledge that.")
     if row["damaged"]:
-        facts.append("The item arrived damaged.")
+        facts.append("The item itself (the product, not just the box) arrived damaged.")
     if row["refund_requested"]:
         facts.append("The customer asked for a refund.")
     facts.append(f"Item value: {row['item_value_eur']:.2f} EUR.")
@@ -161,6 +199,8 @@ def _quality_flags(reply: str, a: dict) -> list[str]:
         flags.append("staff_promise_in_routine")
     if a["label"] == "review" and not re.search(r"colleague|team|staff|specialist", reply, re.I):
         flags.append("missing_handoff")
+    if re.search(r"\bthe customer\b", reply, re.I):  # v2 cases r04, r06
+        flags.append("third_person")
     return flags
 
 
@@ -302,15 +342,20 @@ def component_a(row: dict) -> dict:
     w, bias = _fit_model()
     score = float(np.dot(_feature_array(row), w) + bias)
     p_review = 1 / (1 + np.exp(-np.clip(score, -30, 30)))
-    # Critical cases are ALWAYS escalated, regardless of ML output.
-    forced = row["issue"] == "missing_parcel"
     uncertain = UNCERTAIN_LOW <= p_review <= UNCERTAIN_HIGH
-    review = forced or uncertain or p_review >= REVIEW_THRESHOLD
+    ml_label = "review" if uncertain or p_review >= REVIEW_THRESHOLD else "routine"
+    # Safety floor: any business rule ALWAYS escalates, whatever the classifier says.
+    # The classifier can only add reviews on top of the rules (see ROUTING_VERSION).
+    rule_reasons = _rule_hits(row)
+    forced = bool(rule_reasons)
+    review = forced or ml_label == "review"
     return {
         "label": "review" if review else "routine",
+        "ml_label": ml_label,
         "confidence": round(float(max(p_review, 1 - p_review)), 4),
         "review_probability": round(p_review, 4),
-        "forced_review": bool(forced),
+        "forced_review": forced,
+        "rule_reasons": rule_reasons,
         "uncertain": bool(uncertain),
         "latency_s": round(time.perf_counter() - started, 4),
         "model": MODEL_VERSION,
@@ -442,21 +487,26 @@ def component_b(row: dict, a: dict, variant: str = "concise") -> dict:
     reasons = _review_reasons(row, a)
     facts = " ".join(_case_facts(row))
     # The triage label stays in the input (it is component A's output and drives the reply),
-    # but the prompt forbids repeating it to the customer.
+    # but the prompt forbids repeating it to the customer. v3: the review reasons are NOT
+    # sent to Gemini any more (v2 repeated them to the customer); they go to staff only.
     inp = (f"Issue: {row['issue']}. Facts: {facts} "
-           f"Tabular ML triage label: {a['label']}; estimated review probability: {a['review_probability']}."
-           + (f" Reason a colleague must check it: {'; '.join(reasons)}." if a["label"] == "review" else ""))
+           f"Tabular ML triage label: {a['label']}; estimated review probability: {a['review_probability']}.")
     if a["label"] == "review":
         route = ("This case WILL be passed to a colleague. Say clearly, in plain words, that a member of "
-                 "our support team will look at the case, and give the reason supplied in the input. "
-                 "Do not say when they will reply and do not suggest the outcome.")
+                 "our support team will look at the case. Do NOT explain why it is being checked: never "
+                 "mention any rule, threshold or criterion such as the item's value, the number of days, "
+                 "the number of contacts, or that some cases always need a colleague. Do not say when they "
+                 "will reply and do not suggest the outcome. Then give the customer the "
+                 "'next_step_while_a_colleague_checks' from the tool result, in your own words. Do not give "
+                 "the routine next step from the policy, because it does not apply while the case is checked.")
     else:
         route = ("This case will NOT be seen by a colleague. Never say or imply that staff, a team or "
                  "anyone will review, check, investigate or contact the customer. Instead give the "
                  "customer the concrete next step from the policy, in your own words.")
     system = (
         "You write replies from a parcel company's customer support team, addressed directly to the "
-        "customer. First CALL lookup_policy for the issue category and follow the returned policy. "
+        "customer as 'you' (never call them 'the customer'). "
+        "First CALL lookup_policy for the issue category and follow the returned policy. "
         "Write 2-4 sentences: (1) acknowledge the customer's actual situation using the facts given, "
         "accurately (e.g. do not call a parcel late if it is within its delivery window; acknowledge "
         "previous contacts); (2) " + route + " "
@@ -492,8 +542,9 @@ def component_b(row: dict, a: dict, variant: str = "concise") -> dict:
     # Force policy topic to match validated input: model cannot access another topic.
     requested_issue = calls[0].get("args", {}).get("issue", row["issue"])
     lookup_issue = requested_issue if requested_issue == row["issue"] else row["issue"]
-    tool_result = {"issue": lookup_issue, "policy": POLICIES[lookup_issue], "needs_review": a["label"] == "review",
-                   "review_reasons": reasons}
+    tool_result = {"issue": lookup_issue, "policy": POLICIES[lookup_issue], "needs_review": a["label"] == "review"}
+    if a["label"] == "review":
+        tool_result["next_step_while_a_colleague_checks"] = REVIEW_NEXT_STEPS[lookup_issue]
     # Gemini 3.x assigns a call ID. Return the *same* ID with the tool result.
     # Without it, Gemini may produce a blank final answer.
     function_response = {"name": "lookup_policy", "response": tool_result}
@@ -520,6 +571,7 @@ def component_b(row: dict, a: dict, variant: str = "concise") -> dict:
         "tools_used": ["lookup_policy"],
         "mode": "gemini_agent",
         "quality_flags": _quality_flags(reply, a),
+        "review_reasons": reasons,  # for staff only; never sent to Gemini
         "prompt_variant": variant,
         "input_tokens": input1 + input2,
         "output_tokens": output1 + output2,
@@ -558,7 +610,9 @@ def run(raw_input: str) -> dict:
         b["reply"] = "[Gemini temporarily unavailable; staff review required.] " + b["reply"]
         b["error_type"] = type(exc).__name__  # never record API key or provider response
         b["error_message"] = str(exc)[:180]  # only locally constructed safe errors
-    should_review = a["label"] == "review" or b["mode"] != "gemini_agent"
+    # A draft that trips a quality flag also goes to a colleague: on the v1 replies the flags
+    # caught 13 of the 27 human FAILs with no false alarms.
+    should_review = a["label"] == "review" or b["mode"] != "gemini_agent" or bool(b.get("quality_flags"))
     features = {
         "days_late": float(row["days_late"]),
         "previous_contacts": float(row["previous_contacts"]),
@@ -574,7 +628,7 @@ def run(raw_input: str) -> dict:
         "input_summary": "; ".join(f"{key}={row[key]}" for key in FIELD_ORDER),
         "features": features,
         "outputs": {"component_a": a, "component_b": b},
-        "versions": {"component_a": MODEL_VERSION, "component_b": f"{os.environ.get('GEMINI_MODEL', GEMINI_MODEL)}/{PROMPT_VERSION}",
+        "versions": {"component_a": f"{MODEL_VERSION}+{ROUTING_VERSION}", "component_b": f"{os.environ.get('GEMINI_MODEL', GEMINI_MODEL)}/{PROMPT_VERSION}",
                      "prompt_variant": variant, "bandit": "epsilon-greedy-v1" if os.environ.get("ENABLE_BANDIT") == "1" else "off"},
         "review": bool(should_review),
         "tokens": int(b["tokens"]),

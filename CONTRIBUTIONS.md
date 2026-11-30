@@ -7,7 +7,7 @@
 | First name | GitHub username | Main areas |
 |---|---|---|
 | Alejandra | alegova210 | Evaluation cases, human labels, drift reference/shifted data, Gemini retries, LLM-judge analysis |
-| | | |
+| Emilia | emiliagranjam | Draft failure analysis, prompts v2 and v3, quality flags, routing safety floor, LLM judge v2, v3 evaluation |
 | | | |
 | | | |
 | | | |
@@ -31,3 +31,8 @@
 | 2026-11-28 | Alejandra | Live evaluation of prompt v2 (eval/runs/v2): 39/39 live Gemini replies after raising GEMINI_MAX_ATTEMPTS to 6; the first attempt (eval/runs/v2-first) lost 11 replies to HTTP 429 rate limits |
 | 2026-11-28 | Alejandra | Labelled all 39 v2 replies blind, with the same 4 root-cause criteria as v1: 24 PASS / 15 FAIL (v1: 6 PASS / 27 FAIL). Routine cases improve a lot; all 7 review cases FAIL (explain the internal reason, no next step for the customer). Cases were shown one by one by an AI assistant; every label was decided by Alejandra |
 | 2026-11-28 | Alejandra | Ran the LLM judge on the v2 labels: agreement 71.8% (v1: 50%); still too lenient, passes 10 of 15 human FAILs |
+| 2026-11-30 | Emilia | Routing safety floor: business rules always escalate, because the classifier alone sent 4 of 12 review cases to routine (with AI assistance) |
+| 2026-11-30 | Emilia | Prompt v3: no internal reasons in the reply, a next step while a colleague checks; flagged drafts go to review (with AI assistance) |
+| 2026-11-30 | Emilia | LLM judge v2: sees all case fields, uses the team's criteria, reports Cohen's kappa (with AI assistance) |
+| 2026-11-30 | Emilia | Live evaluation v3: 39/39 live replies, labelled blind: 36 PASS / 3 FAIL (v2: 24/15). An AI assistant showed the cases; Emilia decided every label; judge verdicts hidden until done |
+| 2026-11-30 | Emilia | Judge v2 vs the v3 labels: kappa -0.04, 0 of 3 FAILs caught, so human labels stay the reference |
