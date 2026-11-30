@@ -105,7 +105,7 @@ class TestParcelPilot(unittest.TestCase):
         sent = str(calls)
         self.assertNotIn("high value", sent)
         self.assertIn("next_step_while_a_colleague_checks", sent)
-        self.assertIn("high value", result["outputs"]["component_b"]["staff_review_reasons"][0])
+        self.assertIn("high value", result["outputs"]["component_b"]["review_reasons"][0])
 
     def test_flagged_routine_draft_goes_to_review(self):
         def fake_api(payload):

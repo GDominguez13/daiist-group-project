@@ -45,10 +45,6 @@ def assess(raw_input: str):
                f"Tokens: {record['tokens']} · Est. cost: €{record['cost_eur']:.6f}")
     if mode == "api_error_fallback":
         status += f"\n\n⚠️ Gemini error: `{b.get('error_message', 'Unknown error')}`"
-    if b.get("staff_review_reasons"):
-        status += "\n\nWhy a colleague checks it (staff only): " + "; ".join(b["staff_review_reasons"]) + "."
-    if b.get("quality_flags"):
-        status += f"\n\n⚠️ Draft sent to review: the quality check flagged `{', '.join(b['quality_flags'])}`."
     return a, b["reply"], status, record["id"], record["review"]
 
 

@@ -571,7 +571,7 @@ def component_b(row: dict, a: dict, variant: str = "concise") -> dict:
         "tools_used": ["lookup_policy"],
         "mode": "gemini_agent",
         "quality_flags": _quality_flags(reply, a),
-        "staff_review_reasons": reasons,  # for staff only; never sent to Gemini
+        "review_reasons": reasons,  # for staff only; never sent to Gemini
         "prompt_variant": variant,
         "input_tokens": input1 + input2,
         "output_tokens": output1 + output2,
