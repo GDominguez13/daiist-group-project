@@ -357,6 +357,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--judge-only", action="store_true")
     parser.add_argument("--run", help="Run name under eval/runs")
+    parser.add_argument("--cases", help="Case file to copy into a new run (default eval/cases.csv), e.g. eval/holdout_cases.csv")
     args = parser.parse_args()
     if args.judge_only and not args.run:
         parser.error("--judge-only requires --run NAME to select the labeled drafts")
@@ -368,7 +369,10 @@ if __name__ == "__main__":
         if folder.exists():
             parser.error(f"Run already exists: {name}. Choose a new name.")
         folder.mkdir(parents=True)
-        shutil.copyfile(CASES, folder / "cases.csv")
+        source = Path(args.cases) if args.cases else CASES
+        if not source.exists():
+            parser.error(f"Case file not found: {source}")
+        shutil.copyfile(source, folder / "cases.csv")
         (folder / "human_labels.csv").write_text("id,label,comment\n", encoding="utf-8")
     CASES = folder / "cases.csv"
     RESULTS = folder / "results.csv"
