@@ -1,0 +1,86 @@
+{
+  "WARNING": "Interpret results against the case source, training source and prompt version for this run.",
+  "n_cases": 15,
+  "kind_counts": {
+    "holdout": 15
+  },
+  "versions": {
+    "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+    "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3",
+    "prompt_variant": "concise",
+    "bandit": "off"
+  },
+  "component_a_metrics_against_provisional_expected": {
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "per_class": {
+      "review": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 6
+      },
+      "routine": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      }
+    }
+  },
+  "component_a_ml_only_metrics_before_rule_floor": {
+    "accuracy": 0.6,
+    "macro_f1": 0.375,
+    "per_class": {
+      "review": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 6
+      },
+      "routine": {
+        "precision": 0.6,
+        "recall": 1.0,
+        "f1": 0.75,
+        "support": 9
+      }
+    }
+  },
+  "component_b_live_responses": 15,
+  "component_b_rule_check_rate_NOT_human_quality": 1.0,
+  "end_to_end_programmatic_check_NOT_human_quality": 1.0,
+  "review_rate": 0.4,
+  "tokens_total": 13508,
+  "mean_tokens_per_case": 900.5333333333333,
+  "total_estimated_eur_excluding_judge": 0.0058846,
+  "mean_estimated_eur_per_request": 0.0003923066666666667,
+  "median_latency_s": 1.421,
+  "judge_agreement_with_team_labels": {
+    "judge_version": "judge-v2-team-criteria",
+    "count": 15,
+    "agreement": 0.9333,
+    "cohens_kappa": 0.6341,
+    "majority_label_baseline": 0.8667,
+    "confusion": {
+      "human_PASS_judge_PASS": 13,
+      "human_PASS_judge_FAIL": 0,
+      "human_FAIL_judge_PASS": 1,
+      "human_FAIL_judge_FAIL": 1
+    }
+  },
+  "judge_total_cost_eur": 0.0039831,
+  "baseline_assumed_minutes_all_manual": 60.0,
+  "pilot_assumed_minutes_with_review": 28.5,
+  "projected_minutes_saved_NOT_measured": 31.5,
+  "normal_by_kind": {
+    "holdout": {
+      "cases": 15,
+      "a_accuracy": 1.0,
+      "rule_check_rate": 1.0,
+      "e2e_check_rate": 1.0,
+      "review_rate": 0.4,
+      "median_latency_s": 1.421,
+      "mean_cost_eur": 0.0004
+    }
+  }
+}

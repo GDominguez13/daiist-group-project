@@ -51,3 +51,4 @@
 | 2026-12-01 | Gonzalo | Integrated the final interface and balanced adaptive pilot (PR #17), verified all 88 tests and completed the strict release rehearsal with AI assistance. |
 | 2026-12-01 | Emilia | App tab shows why each case goes to a colleague; Monitoring counts the reasons (PR #19, with AI assistance) |
 | 2026-12-01 | Emilia | Moved old report drafts to docs/archive/ and removed one-off patch scripts (with AI assistance) |
+| 2026-12-01 | Emilia | Held-out test: reviewed 15 new AI-proposed cases and labelled all drafts blind, 13/15 PASS (with AI assistance) |

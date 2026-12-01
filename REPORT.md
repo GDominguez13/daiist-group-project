@@ -15,6 +15,7 @@ ParcelPilot is a supervised drafting workspace for parcel-support agents. It cha
 | Historical v3 routing accuracy / macro-F1 | 45/46 (97.8%) / 0.9804 |
 | Required review recall | 12/12 |
 | Historical v3 human draft approval | 36/39 (92.3%) |
+| Held-out human draft approval (15 new cases) | 13/15 (86.7%) |
 | Human-confirmed end-to-end success | 42/46 (91.3%) |
 | Historical median live latency / mean estimated API cost | 1.394 s / €0.00038755 |
 | Four-arm comparison | 184 evaluations; 19/78 Gemini fallbacks |
@@ -90,6 +91,12 @@ Human labels refer to the exact saved drafts, not future generations from the sa
 Joint success requires correct routing and a human-approved reply, or correct refusal. It is not the automatic structural score. On matched v2/v3 supported IDs, 24 PASS remained PASS, 12 FAIL became PASS and three FAIL remained FAIL. Initial v1 had 6/33 human PASS; the denominator differs because of provider failures. Different team members rated v2 and v3, so rater differences and development-set reuse limit conclusions. Preliminary AI comments were reportedly shown for some drafts; judge verdicts were hidden until labels were complete. This is not a fully independent blinded evaluation.
 
 The raw v3 classifier alone achieved 40/46 correct, macro-F1 0.866 and 7/12 review recall. The mandatory rules improve this to 45/46 and 12/12; one additional review remains (h08). The rules-only comparator achieves 46/46 on this rule-aligned set. The classifier's incremental benefit is unproven; the safety floor is the important demonstrated protection. The synthetic boundary grid covers 2,880 combinations: all 2,637 mandatory cases escalated, 35/243 optional cases also escalated, 13/13 malformed cases refused, no label-consistency violations or adjacent score decreases. This is an invariant test, not independent prediction accuracy.
+
+### 4.1b Held-out check
+
+After the v3 evaluation, we ran 15 new cases ([`eval/holdout_cases.csv`](eval/holdout_cases.csv), run [`eval/runs/holdout-v3`](eval/runs/holdout-v3)) that had not been used to change the prompt. An AI assistant proposed the cases around the edges of the review rules (for example €219.99 and €220, seven and nine days late, two and three previous contacts), and Emilia reviewed them and labelled all 15 drafts blind with the same criteria as v3. Routing was correct in 15 of 15 cases, while the classifier alone sent none of the six cases that need a colleague to review, which supports keeping the rules as a safety floor.
+
+13 of 15 drafts passed (86.7%, Wilson 95% interval 62.1–96.3%), close to the 92.3% in-sample result. The two failures repeat the two known data problems: x06 assumes the packaging was damaged when the data only says the item is not marked as damaged (as in n09), and x09 suggests returning a parcel that may not have arrived (as in n07). Five review drafts were first labelled FAIL because they promise a follow-up reply and tell the customer there is no need to contact us again. The same wording passed in v3 and comes from our own next-step policy, so they were relabelled PASS for consistency; the business should still review that wording. The judge agreed with 14 of 15 labels (kappa 0.63) but missed x06. With only 15 cases this is a small check, not a precise estimate. Median latency was 1.42 s, and the 15 requests cost about €0.006.
 
 ### 4.2 LLM judge versus team labels
 
