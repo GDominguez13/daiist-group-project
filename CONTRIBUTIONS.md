@@ -59,3 +59,4 @@
 | 2026-12-01 | Alejandra | REPORT.md §2: explained why the classifier is named synthetic-logreg-v1-NOT-VALIDATED (with AI assistance) |
 | 2026-12-01 | Alejandra | Held-out second rater: labelled the 15 held-out drafts blind to Emilia's labels and the judge (12 PASS / 3 FAIL); inter-rater agreement 14/15, Cohen's kappa 0.76, only disagreement x14; added to REPORT §4.1b. An AI assistant showed the drafts one by one; every label was decided by Alejandra |
 | 2026-12-01 | Alejandra | REPORT.md §5: justified the PSI threshold (0.25 floor and 2x sampling-noise term) and why the legacy PSI policy stays deployed instead of the calibrated candidate (with AI assistance) |
+| 2026-12-01 | Alejandra | Fixed outdated statements in EVIDENCE_INDEX.md (measured staff time, held-out second rater, RL bonus not claimed, removed internal to-do notes) and updated the REPORT §10 contribution summary (with AI assistance) |
