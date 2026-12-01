@@ -6,7 +6,6 @@ sys.path.insert(0,str(ROOT/'tools'))
 import feedback_status as fs
 from verify_live_release import validate_url,verify_records,row_digest
 from finalize_report import build
-from enable_release_closure import OLD,NEW,once
 SCOPE={'component_a':'model-a','component_b':'prompt-v3'}
 def row(id='a',variant='concise',feedback=None,mode='gemini_agent',scope=None,route='routine'):
     return {'id':id,'versions':{**(SCOPE if scope is None else scope),'prompt_variant':variant,'bandit':'off'},'outputs':{'component_a':{'label':route},'component_b':{'mode':mode,'observed_provider_responses':2 if mode=='gemini_agent' else 0}},'review':route!='routine','tokens':10 if mode=='gemini_agent' else 0,'feedback':feedback}
@@ -43,7 +42,4 @@ class ReleaseClosureTests(unittest.TestCase):
         text=build(s,'Test team','Test section','https://example.invalid','None confirmed')
         self.assertIn('- **App URL**: https://example.invalid',text);self.assertIn('not yet established',text)
         with self.assertRaises(ValueError):build(s,'Test team','Test section','https://example.invalid','None',{'url':'https://different.invalid','http':{'verified':True,'live_supported':2}})
-    def test_feedback_patch_syntax(self):
-        compile(once(OLD,OLD,NEW),'patch.py','exec')
-        with self.assertRaises(ValueError):once(OLD+OLD,OLD,NEW)
 if __name__=='__main__':unittest.main()

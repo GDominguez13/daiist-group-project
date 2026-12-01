@@ -56,9 +56,9 @@ def build(text,team,section,url,reuse,proof=None,bandit=None,context=None):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--apply',action='store_true');p.add_argument('--team');p.add_argument('--section');p.add_argument('--url');p.add_argument('--reuse',help='Actual reused assignment code and author, or confirmed none');p.add_argument('--feedback-context',help='Actual team or user session description, only if genuine feedback audit exists');a=p.parse_args()
-    report=ROOT/'REPORT.md';source=ROOT/'REPORT_LIVE_EVIDENCE.md'
+    report=ROOT/'REPORT.md';source=ROOT/'docs/archive/REPORT_LIVE_EVIDENCE.md'
     if blob(report.read_bytes())!=BASE or blob(source.read_bytes())!=SOURCE:raise SystemExit('Report or latest source differs from audited version. Stop; no changes made.')
-    print('Latest source: REPORT_LIVE_EVIDENCE.md (PR14). Old report preserved until explicit approval.')
+    print('Latest source: docs/archive/REPORT_LIVE_EVIDENCE.md (PR14). Old report preserved until explicit approval.')
     if not a.apply:
         print('Preview only. Read the source, then run with --apply and team-confirmed metadata. No changes written.');return
     team=a.team or input('Actual Blackboard team name: ');section=a.section or input('Section: ');url=a.url or input('Actual public HTTPS app URL: ');reuse=a.reuse or input('Reused assignment code + author (or confirmed none): ')
