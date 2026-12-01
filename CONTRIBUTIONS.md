@@ -9,8 +9,9 @@
 | Alejandra | alegova210 | Evaluation cases, human labels, drift reference/shifted data, Gemini retries, LLM-judge analysis |
 | Emilia | emiliagranjam | Draft failure analysis, prompts v2 and v3, quality flags, routing safety floor, LLM judge v2, v3 evaluation |
 | Gonzalo | GDominguez13 | Application integration and UI, reproducibility, monitoring and release QA (AI-assisted development) |
-| | | |
-| | | |
+| Alexia | alexiachm | TBF |
+| Adolfo | adolfogutierrezd | TBF |
+| Shamil | shamilmukh | TBF |
 
 ## Log
 
