@@ -1,0 +1,30 @@
+{
+  "url": "https://parcelpilot-daiist.onrender.com",
+  "checked_at": "2026-12-01T17:04:22.307094+00:00",
+  "http": {
+    "verified": true,
+    "live_supported": 2,
+    "correct_rejections": 1
+  },
+  "postgres": {
+    "verified": true,
+    "detail": {
+      "matching_rows": 3,
+      "valid_required_fields": true,
+      "live_agent_versions": [
+        [
+          "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+          "gemini-3.5-flash-lite/gemini-tools-policy-v3",
+          "off"
+        ]
+      ]
+    }
+  },
+  "persistence": {
+    "verified_matching_rows_reread": true,
+    "operator_reported_restart": true,
+    "checked_at": "2026-12-01T17:11:38.110145+00:00",
+    "matching_rows": 3,
+    "limitation": "The script verifies the same rows still exist; the actual restart is operator-attested, not independently observed."
+  }
+}
