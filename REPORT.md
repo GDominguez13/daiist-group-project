@@ -1,7 +1,7 @@
 # ParcelPilot — Final project report
 
 - **Team:** 1
-- **Section:** A
+- **Section:** B
 - **App URL**: https://parcelpilot-daiist.onrender.com
 - **Audited implementation:** `aa7d3028905126fd6163c3d9c0bca4f35e59a846`
 - **Submission revision:** `final`
@@ -212,7 +212,7 @@ Confirm the latest deployed Render commit in the service dashboard, inspect the 
 
 ## 10. Contributions and AI disclosure
 
-The actual member contributions, dates and authorship are in [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md). Alejandra supplied the authored evaluation cases, earlier human labels and evaluation work; Emilia supplied prompt/routing/judge improvements and the v3 human labels; Gonzalo integrated app, monitoring, reliability, comparative tooling, release checks and actual feedback/deployment tests with AI assistance. Confirm all remaining team member rows and actual contributions. Reused assignment code: No code from previous individual assignments was reused. The project was developed using the professor's supplied group project template, with original team implementation and disclosed AI assistance.
+The actual member contributions, dates and authorship are in [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md). Alejandra supplied the authored evaluation cases, earlier human labels and evaluation work; Emilia supplied prompt/routing/judge improvements and the v3 human labels; Gonzalo integrated app, monitoring, reliability, comparative tooling, release checks and actual feedback/deployment tests with AI assistance. Alexia independently implemented and evaluated a separate review-only prompt v3 variant (PR #6, closed in favor of Emilia's merged v3 to avoid overwriting it), labelling 22 live drafts with AI assistance proposing draft labels that Alexia reviewed and decided. Confirm all remaining team member rows and actual contributions. Reused assignment code: No code from previous individual assignments was reused. The project was developed using the professor's supplied group project template, with original team implementation and disclosed AI assistance.
 
 ChatGPT and Claude assisted with code generation/debugging, synthetic data generation, UI, prompt and judge improvements, analysis tooling, comparative template baseline, drift and bandit simulations, reliability and release checks, and report drafting. ChatGPT separately assessed the 137 controlled-study drafts and assisted with their analysis and contingency replay; these judgments are explicitly AI-generated and are not human labels. The historical team labels and actual app ratings are preserved. No human timing, ratings or feedback were invented. The team must review and own the final metrics, thresholds, policies, business decisions, analysis and disclosure, and confirm any instructor clarification about AI use before submission.
 
