@@ -2,15 +2,15 @@
 
 **Product:** [Public Render application](https://parcelpilot-daiist.onrender.com) · [Setup](SETUP.md) · [Official report](REPORT.md) · [Contributions](CONTRIBUTIONS.md)
 
-**Evaluated release configuration:** v3 policy prompt, fixed concise, tabular ML + mandatory review floor, legacy PSI. All drafts require staff approval. Optional v4 factual checks, joint-window calibration and adaptive style remain separately identified candidates; they are not the fixed-style historical evaluation. Fictional data only.
+**Evaluated release configuration:** v3 policy prompt, fixed concise, tabular ML + mandatory review floor, legacy PSI. All drafts require staff approval. Optional v4 and post-draft factual checks, joint-window calibration and adaptive style remain separately identified candidates; they are not the fixed-style historical evaluation. Fictional data only.
 
 ## Grading navigation
 
 | Course requirement | Primary evidence | Interpretation |
 |---|---|---|
-| Business decision and baseline (15%) | [Report](REPORT.md), [template comparator](eval/audit/template_baseline_summary.json), [sensitivity](eval/audit/business_sensitivity.csv), [incremental economics](eval/audit/historical_tradeoffs.json) | Manual handling and template comparisons; time and wage assumptions, not measured labour savings. |
+| Business decision and baseline (15%) | [Report](REPORT.md), [template comparator](eval/audit/template_baseline_summary.json), [sensitivity](eval/audit/business_sensitivity.csv), [incremental economics](eval/audit/historical_tradeoffs.json) | Measured counterbalanced timing: 77.0 s manual vs 88.7 s assisted; monthly volumes and wages are assumptions, not observed savings. See [paired timings](eval/audit/timing_paired.csv). |
 | Connected components (30%) | [Pipeline](pipeline.py), [safety rule floor](routing_guard.py), [app](app.py) | Route from tabular ML and mandatory rules is passed to the Gemini tool-using agent. No sending or transactions. |
-| Evaluation (20%) | [V3 results](eval/runs/v3/summary.json), [human labels](eval/runs/v3/human_labels.csv), [judge agreement](eval/runs/v3/judge_vs_human.csv), [four-arm operational analysis](eval/audit/live_four_arm/analysis.json) | Historical 36/39 human approval and 42/46 joint success; newer 137 AI assessments are separate. A small held-out check (15 new cases, 13/15 human PASS) is in [`eval/runs/holdout-v3`](eval/runs/holdout-v3). |
+| Evaluation (20%) | [V3 results](eval/runs/v3/summary.json), [human labels](eval/runs/v3/human_labels.csv), [judge agreement](eval/runs/v3/judge_vs_human.csv), [four-arm operational analysis](eval/audit/live_four_arm/analysis.json) | Historical 36/39 human approval and 42/46 joint success; newer 137 AI assessments are separate. A small held-out check (15 new cases, first rater 13/15 PASS, second 12/15; agreement 14/15, kappa 0.76) is in [`eval/runs/holdout-v3`](eval/runs/holdout-v3). |
 | Operations (15%) | [Hosted proof](eval/audit/deployment_evidence.json), [drift stress](eval/audit/drift_study.json), [joint-window calibration](eval/audit/joint_drift_calibration.csv), [monitoring](monitor.py), [CI](https://github.com/GDominguez13/daiist-group-project/actions) | Actual live endpoint and Postgres persistence evidence; resampling is not measured production drift. |
 | Optional RL (+10%) | [Original actual feedback](eval/audit/bandit_v2_real_evidence.json), [simulation](eval/audit/bandit_simulation.csv), [policy](bandit_policy.py), [optional pilot](pilot_policy.py), [audit](eval/bandit_pilot_audit.py) | Original session: 11 live selections, 10 genuine ratings, zero mismatches; no selected-style transition observed. A continuation must demonstrate actual exploitation after a feedback-driven preference change. |
 | Presentation (20%) | Public App and Monitoring tabs | Live normal case, review/refusal and monitoring. Actual team presentation and questions not established by code. |
@@ -47,3 +47,7 @@ The rehearsal replays saved evidence, performs offline HTTP and drift checks, an
 The original evaluated configuration is retained. The candidate
 classifier and optional factual safeguard are experimental.
 Local verification passed 110 tests and nine offline release stages.
+
+- [Additional actual-log adaptive trace](eval/sprint/bandit_final_attempt.json): verified feedback-driven exploitation transition; no claim of quality improvement.
+
+- [Blind final-reply quality](eval/audit/timing_quality_summary.json) and [human ratings](eval/audit/timing_blind_review.csv).

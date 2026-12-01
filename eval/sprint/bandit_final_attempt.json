@@ -1,0 +1,1468 @@
+{
+  "source": "actual app logs, no simulated rewards",
+  "unique_logged_requests": 36,
+  "live_adaptive_decisions": 34,
+  "rated_adaptive_requests": 31,
+  "eligible_prior_rated_requests": 30,
+  "live_decisions_by_policy": {
+    "epsilon-greedy-v2-scoped": 11,
+    "epsilon-greedy-v3-balanced-exposure": 23
+  },
+  "live_decisions_by_style": {
+    "concise": 22,
+    "empathetic": 5,
+    "steps": 7
+  },
+  "live_decisions_by_strategy": {
+    "exploit": 23,
+    "warmup": 10,
+    "explore": 1
+  },
+  "non_live_adaptive_decisions_excluded": 0,
+  "snapshot_or_selection_mismatches": 0,
+  "verified_reward_update_events": 30,
+  "verified_preference_changes_followed_by_exploitation": [
+    {
+      "from_sequence": 26,
+      "to_sequence": 33,
+      "old_policy": "epsilon-greedy-v3-balanced-exposure",
+      "new_policy": "epsilon-greedy-v3-balanced-exposure",
+      "old_preference": "concise",
+      "new_preference": "steps",
+      "new_observed_style": "steps",
+      "ratings_at_new_decision": 29,
+      "prior_exploitation_observed": true,
+      "feedback_changed": true
+    }
+  ],
+  "final_rewards_by_scope": [
+    {
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "counts": {
+        "concise": {
+          "live": 22,
+          "rated": 19,
+          "positive": 12,
+          "score": 0.6190476190476191
+        },
+        "empathetic": {
+          "live": 5,
+          "rated": 5,
+          "positive": 3,
+          "score": 0.5714285714285714
+        },
+        "steps": {
+          "live": 7,
+          "rated": 7,
+          "positive": 6,
+          "score": 0.7777777777777778
+        }
+      },
+      "greedy": "steps"
+    }
+  ],
+  "decisions": [
+    {
+      "sequence": 1,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v2-scoped",
+      "strategy": "exploit",
+      "selected": "concise",
+      "greedy": "concise",
+      "epsilon": 0.1,
+      "minimum_live": 0,
+      "selection_probability": 0.9333333333333333,
+      "eligible_ratings_at_selection": 0,
+      "scores": {
+        "concise": 0.5,
+        "empathetic": 0.5,
+        "steps": 0.5
+      },
+      "counts": {
+        "concise": {
+          "live": 0,
+          "rated": 0,
+          "positive": 0,
+          "score": 0.5
+        },
+        "empathetic": {
+          "live": 0,
+          "rated": 0,
+          "positive": 0,
+          "score": 0.5
+        },
+        "steps": {
+          "live": 0,
+          "rated": 0,
+          "positive": 0,
+          "score": 0.5
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 2,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v2-scoped",
+      "strategy": "exploit",
+      "selected": "concise",
+      "greedy": "concise",
+      "epsilon": 0.1,
+      "minimum_live": 0,
+      "selection_probability": 0.9333333333333333,
+      "eligible_ratings_at_selection": 1,
+      "scores": {
+        "concise": 0.6666666666666666,
+        "empathetic": 0.5,
+        "steps": 0.5
+      },
+      "counts": {
+        "concise": {
+          "live": 1,
+          "rated": 1,
+          "positive": 1,
+          "score": 0.6666666666666666
+        },
+        "empathetic": {
+          "live": 0,
+          "rated": 0,
+          "positive": 0,
+          "score": 0.5
+        },
+        "steps": {
+          "live": 0,
+          "rated": 0,
+          "positive": 0,
+          "score": 0.5
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 3,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v2-scoped",
+      "strategy": "exploit",
+      "selected": "concise",
+      "greedy": "concise",
+      "epsilon": 0.1,
+      "minimum_live": 0,
+      "selection_probability": 0.9333333333333333,
+      "eligible_ratings_at_selection": 2,
+      "scores": {
+        "concise": 0.5,
+        "empathetic": 0.5,
+        "steps": 0.5
+      },
+      "counts": {
+        "concise": {
+          "live": 2,
+          "rated": 2,
+          "positive": 1,
+          "score": 0.5
+        },
+        "empathetic": {
+          "live": 0,
+          "rated": 0,
+          "positive": 0,
+          "score": 0.5
+        },
+        "steps": {
+          "live": 0,
+          "rated": 0,
+          "positive": 0,
+          "score": 0.5
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 4,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v2-scoped",
+      "strategy": "exploit",
+      "selected": "concise",
+      "greedy": "concise",
+      "epsilon": 0.1,
+      "minimum_live": 0,
+      "selection_probability": 0.9333333333333333,
+      "eligible_ratings_at_selection": 3,
+      "scores": {
+        "concise": 0.6,
+        "empathetic": 0.5,
+        "steps": 0.5
+      },
+      "counts": {
+        "concise": {
+          "live": 3,
+          "rated": 3,
+          "positive": 2,
+          "score": 0.6
+        },
+        "empathetic": {
+          "live": 0,
+          "rated": 0,
+          "positive": 0,
+          "score": 0.5
+        },
+        "steps": {
+          "live": 0,
+          "rated": 0,
+          "positive": 0,
+          "score": 0.5
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 5,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v2-scoped",
+      "strategy": "exploit",
+      "selected": "concise",
+      "greedy": "concise",
+      "epsilon": 0.1,
+      "minimum_live": 0,
+      "selection_probability": 0.9333333333333333,
+      "eligible_ratings_at_selection": 4,
+      "scores": {
+        "concise": 0.6666666666666666,
+        "empathetic": 0.5,
+        "steps": 0.5
+      },
+      "counts": {
+        "concise": {
+          "live": 4,
+          "rated": 4,
+          "positive": 3,
+          "score": 0.6666666666666666
+        },
+        "empathetic": {
+          "live": 0,
+          "rated": 0,
+          "positive": 0,
+          "score": 0.5
+        },
+        "steps": {
+          "live": 0,
+          "rated": 0,
+          "positive": 0,
+          "score": 0.5
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 6,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v2-scoped",
+      "strategy": "exploit",
+      "selected": "concise",
+      "greedy": "concise",
+      "epsilon": 0.1,
+      "minimum_live": 0,
+      "selection_probability": 0.9333333333333333,
+      "eligible_ratings_at_selection": 5,
+      "scores": {
+        "concise": 0.5714285714285714,
+        "empathetic": 0.5,
+        "steps": 0.5
+      },
+      "counts": {
+        "concise": {
+          "live": 5,
+          "rated": 5,
+          "positive": 3,
+          "score": 0.5714285714285714
+        },
+        "empathetic": {
+          "live": 0,
+          "rated": 0,
+          "positive": 0,
+          "score": 0.5
+        },
+        "steps": {
+          "live": 0,
+          "rated": 0,
+          "positive": 0,
+          "score": 0.5
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 7,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v2-scoped",
+      "strategy": "exploit",
+      "selected": "concise",
+      "greedy": "concise",
+      "epsilon": 0.1,
+      "minimum_live": 0,
+      "selection_probability": 0.9333333333333333,
+      "eligible_ratings_at_selection": 5,
+      "scores": {
+        "concise": 0.5714285714285714,
+        "empathetic": 0.5,
+        "steps": 0.5
+      },
+      "counts": {
+        "concise": {
+          "live": 6,
+          "rated": 5,
+          "positive": 3,
+          "score": 0.5714285714285714
+        },
+        "empathetic": {
+          "live": 0,
+          "rated": 0,
+          "positive": 0,
+          "score": 0.5
+        },
+        "steps": {
+          "live": 0,
+          "rated": 0,
+          "positive": 0,
+          "score": 0.5
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 8,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v2-scoped",
+      "strategy": "exploit",
+      "selected": "concise",
+      "greedy": "concise",
+      "epsilon": 0.1,
+      "minimum_live": 0,
+      "selection_probability": 0.9333333333333333,
+      "eligible_ratings_at_selection": 6,
+      "scores": {
+        "concise": 0.625,
+        "empathetic": 0.5,
+        "steps": 0.5
+      },
+      "counts": {
+        "concise": {
+          "live": 7,
+          "rated": 6,
+          "positive": 4,
+          "score": 0.625
+        },
+        "empathetic": {
+          "live": 0,
+          "rated": 0,
+          "positive": 0,
+          "score": 0.5
+        },
+        "steps": {
+          "live": 0,
+          "rated": 0,
+          "positive": 0,
+          "score": 0.5
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 9,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v2-scoped",
+      "strategy": "exploit",
+      "selected": "concise",
+      "greedy": "concise",
+      "epsilon": 0.1,
+      "minimum_live": 0,
+      "selection_probability": 0.9333333333333333,
+      "eligible_ratings_at_selection": 7,
+      "scores": {
+        "concise": 0.6666666666666666,
+        "empathetic": 0.5,
+        "steps": 0.5
+      },
+      "counts": {
+        "concise": {
+          "live": 8,
+          "rated": 7,
+          "positive": 5,
+          "score": 0.6666666666666666
+        },
+        "empathetic": {
+          "live": 0,
+          "rated": 0,
+          "positive": 0,
+          "score": 0.5
+        },
+        "steps": {
+          "live": 0,
+          "rated": 0,
+          "positive": 0,
+          "score": 0.5
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 10,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v2-scoped",
+      "strategy": "exploit",
+      "selected": "concise",
+      "greedy": "concise",
+      "epsilon": 0.1,
+      "minimum_live": 0,
+      "selection_probability": 0.9333333333333333,
+      "eligible_ratings_at_selection": 8,
+      "scores": {
+        "concise": 0.7,
+        "empathetic": 0.5,
+        "steps": 0.5
+      },
+      "counts": {
+        "concise": {
+          "live": 9,
+          "rated": 8,
+          "positive": 6,
+          "score": 0.7
+        },
+        "empathetic": {
+          "live": 0,
+          "rated": 0,
+          "positive": 0,
+          "score": 0.5
+        },
+        "steps": {
+          "live": 0,
+          "rated": 0,
+          "positive": 0,
+          "score": 0.5
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 11,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v2-scoped",
+      "strategy": "exploit",
+      "selected": "concise",
+      "greedy": "concise",
+      "epsilon": 0.1,
+      "minimum_live": 0,
+      "selection_probability": 0.9333333333333333,
+      "eligible_ratings_at_selection": 9,
+      "scores": {
+        "concise": 0.6363636363636364,
+        "empathetic": 0.5,
+        "steps": 0.5
+      },
+      "counts": {
+        "concise": {
+          "live": 10,
+          "rated": 9,
+          "positive": 6,
+          "score": 0.6363636363636364
+        },
+        "empathetic": {
+          "live": 0,
+          "rated": 0,
+          "positive": 0,
+          "score": 0.5
+        },
+        "steps": {
+          "live": 0,
+          "rated": 0,
+          "positive": 0,
+          "score": 0.5
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 12,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v3-balanced-exposure",
+      "strategy": "warmup",
+      "selected": "empathetic",
+      "greedy": "concise",
+      "epsilon": 0.1,
+      "minimum_live": 2,
+      "selection_probability": 0.5,
+      "eligible_ratings_at_selection": 10,
+      "scores": {
+        "concise": 0.5833333333333334,
+        "empathetic": 0.5,
+        "steps": 0.5
+      },
+      "counts": {
+        "concise": {
+          "live": 11,
+          "rated": 10,
+          "positive": 6,
+          "score": 0.5833333333333334
+        },
+        "empathetic": {
+          "live": 0,
+          "rated": 0,
+          "positive": 0,
+          "score": 0.5
+        },
+        "steps": {
+          "live": 0,
+          "rated": 0,
+          "positive": 0,
+          "score": 0.5
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 13,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v3-balanced-exposure",
+      "strategy": "warmup",
+      "selected": "steps",
+      "greedy": "empathetic",
+      "epsilon": 0.1,
+      "minimum_live": 2,
+      "selection_probability": 1.0,
+      "eligible_ratings_at_selection": 11,
+      "scores": {
+        "concise": 0.5833333333333334,
+        "empathetic": 0.6666666666666666,
+        "steps": 0.5
+      },
+      "counts": {
+        "concise": {
+          "live": 11,
+          "rated": 10,
+          "positive": 6,
+          "score": 0.5833333333333334
+        },
+        "empathetic": {
+          "live": 1,
+          "rated": 1,
+          "positive": 1,
+          "score": 0.6666666666666666
+        },
+        "steps": {
+          "live": 0,
+          "rated": 0,
+          "positive": 0,
+          "score": 0.5
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 14,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v3-balanced-exposure",
+      "strategy": "warmup",
+      "selected": "empathetic",
+      "greedy": "empathetic",
+      "epsilon": 0.1,
+      "minimum_live": 2,
+      "selection_probability": 0.5,
+      "eligible_ratings_at_selection": 12,
+      "scores": {
+        "concise": 0.5833333333333334,
+        "empathetic": 0.6666666666666666,
+        "steps": 0.3333333333333333
+      },
+      "counts": {
+        "concise": {
+          "live": 11,
+          "rated": 10,
+          "positive": 6,
+          "score": 0.5833333333333334
+        },
+        "empathetic": {
+          "live": 1,
+          "rated": 1,
+          "positive": 1,
+          "score": 0.6666666666666666
+        },
+        "steps": {
+          "live": 1,
+          "rated": 1,
+          "positive": 0,
+          "score": 0.3333333333333333
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 15,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v3-balanced-exposure",
+      "strategy": "warmup",
+      "selected": "steps",
+      "greedy": "concise",
+      "epsilon": 0.1,
+      "minimum_live": 2,
+      "selection_probability": 1.0,
+      "eligible_ratings_at_selection": 13,
+      "scores": {
+        "concise": 0.5833333333333334,
+        "empathetic": 0.5,
+        "steps": 0.3333333333333333
+      },
+      "counts": {
+        "concise": {
+          "live": 11,
+          "rated": 10,
+          "positive": 6,
+          "score": 0.5833333333333334
+        },
+        "empathetic": {
+          "live": 2,
+          "rated": 2,
+          "positive": 1,
+          "score": 0.5
+        },
+        "steps": {
+          "live": 1,
+          "rated": 1,
+          "positive": 0,
+          "score": 0.3333333333333333
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 16,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v3-balanced-exposure",
+      "strategy": "explore",
+      "selected": "concise",
+      "greedy": "concise",
+      "epsilon": 0.1,
+      "minimum_live": 2,
+      "selection_probability": 0.9333333333333333,
+      "eligible_ratings_at_selection": 14,
+      "scores": {
+        "concise": 0.5833333333333334,
+        "empathetic": 0.5,
+        "steps": 0.5
+      },
+      "counts": {
+        "concise": {
+          "live": 11,
+          "rated": 10,
+          "positive": 6,
+          "score": 0.5833333333333334
+        },
+        "empathetic": {
+          "live": 2,
+          "rated": 2,
+          "positive": 1,
+          "score": 0.5
+        },
+        "steps": {
+          "live": 2,
+          "rated": 2,
+          "positive": 1,
+          "score": 0.5
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 17,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v3-balanced-exposure",
+      "strategy": "exploit",
+      "selected": "concise",
+      "greedy": "concise",
+      "epsilon": 0.1,
+      "minimum_live": 2,
+      "selection_probability": 0.9333333333333333,
+      "eligible_ratings_at_selection": 15,
+      "scores": {
+        "concise": 0.6153846153846154,
+        "empathetic": 0.5,
+        "steps": 0.5
+      },
+      "counts": {
+        "concise": {
+          "live": 12,
+          "rated": 11,
+          "positive": 7,
+          "score": 0.6153846153846154
+        },
+        "empathetic": {
+          "live": 2,
+          "rated": 2,
+          "positive": 1,
+          "score": 0.5
+        },
+        "steps": {
+          "live": 2,
+          "rated": 2,
+          "positive": 1,
+          "score": 0.5
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 18,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v3-balanced-exposure",
+      "strategy": "exploit",
+      "selected": "concise",
+      "greedy": "concise",
+      "epsilon": 0.1,
+      "minimum_live": 2,
+      "selection_probability": 0.9333333333333333,
+      "eligible_ratings_at_selection": 16,
+      "scores": {
+        "concise": 0.5714285714285714,
+        "empathetic": 0.5,
+        "steps": 0.5
+      },
+      "counts": {
+        "concise": {
+          "live": 13,
+          "rated": 12,
+          "positive": 7,
+          "score": 0.5714285714285714
+        },
+        "empathetic": {
+          "live": 2,
+          "rated": 2,
+          "positive": 1,
+          "score": 0.5
+        },
+        "steps": {
+          "live": 2,
+          "rated": 2,
+          "positive": 1,
+          "score": 0.5
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 19,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v3-balanced-exposure",
+      "strategy": "exploit",
+      "selected": "concise",
+      "greedy": "concise",
+      "epsilon": 0.1,
+      "minimum_live": 2,
+      "selection_probability": 0.9333333333333333,
+      "eligible_ratings_at_selection": 17,
+      "scores": {
+        "concise": 0.6,
+        "empathetic": 0.5,
+        "steps": 0.5
+      },
+      "counts": {
+        "concise": {
+          "live": 14,
+          "rated": 13,
+          "positive": 8,
+          "score": 0.6
+        },
+        "empathetic": {
+          "live": 2,
+          "rated": 2,
+          "positive": 1,
+          "score": 0.5
+        },
+        "steps": {
+          "live": 2,
+          "rated": 2,
+          "positive": 1,
+          "score": 0.5
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 20,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v3-balanced-exposure",
+      "strategy": "exploit",
+      "selected": "concise",
+      "greedy": "concise",
+      "epsilon": 0.1,
+      "minimum_live": 2,
+      "selection_probability": 0.9333333333333333,
+      "eligible_ratings_at_selection": 17,
+      "scores": {
+        "concise": 0.6,
+        "empathetic": 0.5,
+        "steps": 0.5
+      },
+      "counts": {
+        "concise": {
+          "live": 15,
+          "rated": 13,
+          "positive": 8,
+          "score": 0.6
+        },
+        "empathetic": {
+          "live": 2,
+          "rated": 2,
+          "positive": 1,
+          "score": 0.5
+        },
+        "steps": {
+          "live": 2,
+          "rated": 2,
+          "positive": 1,
+          "score": 0.5
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 21,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v3-balanced-exposure",
+      "strategy": "exploit",
+      "selected": "concise",
+      "greedy": "concise",
+      "epsilon": 0.1,
+      "minimum_live": 2,
+      "selection_probability": 0.9333333333333333,
+      "eligible_ratings_at_selection": 18,
+      "scores": {
+        "concise": 0.625,
+        "empathetic": 0.5,
+        "steps": 0.5
+      },
+      "counts": {
+        "concise": {
+          "live": 16,
+          "rated": 14,
+          "positive": 9,
+          "score": 0.625
+        },
+        "empathetic": {
+          "live": 2,
+          "rated": 2,
+          "positive": 1,
+          "score": 0.5
+        },
+        "steps": {
+          "live": 2,
+          "rated": 2,
+          "positive": 1,
+          "score": 0.5
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 22,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v3-balanced-exposure",
+      "strategy": "exploit",
+      "selected": "concise",
+      "greedy": "concise",
+      "epsilon": 0.1,
+      "minimum_live": 2,
+      "selection_probability": 0.9333333333333333,
+      "eligible_ratings_at_selection": 19,
+      "scores": {
+        "concise": 0.6470588235294118,
+        "empathetic": 0.5,
+        "steps": 0.5
+      },
+      "counts": {
+        "concise": {
+          "live": 17,
+          "rated": 15,
+          "positive": 10,
+          "score": 0.6470588235294118
+        },
+        "empathetic": {
+          "live": 2,
+          "rated": 2,
+          "positive": 1,
+          "score": 0.5
+        },
+        "steps": {
+          "live": 2,
+          "rated": 2,
+          "positive": 1,
+          "score": 0.5
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 23,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v3-balanced-exposure",
+      "strategy": "exploit",
+      "selected": "concise",
+      "greedy": "concise",
+      "epsilon": 0.1,
+      "minimum_live": 2,
+      "selection_probability": 0.9333333333333333,
+      "eligible_ratings_at_selection": 20,
+      "scores": {
+        "concise": 0.6666666666666666,
+        "empathetic": 0.5,
+        "steps": 0.5
+      },
+      "counts": {
+        "concise": {
+          "live": 18,
+          "rated": 16,
+          "positive": 11,
+          "score": 0.6666666666666666
+        },
+        "empathetic": {
+          "live": 2,
+          "rated": 2,
+          "positive": 1,
+          "score": 0.5
+        },
+        "steps": {
+          "live": 2,
+          "rated": 2,
+          "positive": 1,
+          "score": 0.5
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 24,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v3-balanced-exposure",
+      "strategy": "exploit",
+      "selected": "concise",
+      "greedy": "concise",
+      "epsilon": 0.1,
+      "minimum_live": 2,
+      "selection_probability": 0.9333333333333333,
+      "eligible_ratings_at_selection": 20,
+      "scores": {
+        "concise": 0.6666666666666666,
+        "empathetic": 0.5,
+        "steps": 0.5
+      },
+      "counts": {
+        "concise": {
+          "live": 19,
+          "rated": 16,
+          "positive": 11,
+          "score": 0.6666666666666666
+        },
+        "empathetic": {
+          "live": 2,
+          "rated": 2,
+          "positive": 1,
+          "score": 0.5
+        },
+        "steps": {
+          "live": 2,
+          "rated": 2,
+          "positive": 1,
+          "score": 0.5
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 25,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v3-balanced-exposure",
+      "strategy": "exploit",
+      "selected": "concise",
+      "greedy": "concise",
+      "epsilon": 0.1,
+      "minimum_live": 2,
+      "selection_probability": 0.9333333333333333,
+      "eligible_ratings_at_selection": 21,
+      "scores": {
+        "concise": 0.631578947368421,
+        "empathetic": 0.5,
+        "steps": 0.5
+      },
+      "counts": {
+        "concise": {
+          "live": 20,
+          "rated": 17,
+          "positive": 11,
+          "score": 0.631578947368421
+        },
+        "empathetic": {
+          "live": 2,
+          "rated": 2,
+          "positive": 1,
+          "score": 0.5
+        },
+        "steps": {
+          "live": 2,
+          "rated": 2,
+          "positive": 1,
+          "score": 0.5
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 26,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v3-balanced-exposure",
+      "strategy": "exploit",
+      "selected": "concise",
+      "greedy": "concise",
+      "epsilon": 0.1,
+      "minimum_live": 2,
+      "selection_probability": 0.9333333333333333,
+      "eligible_ratings_at_selection": 22,
+      "scores": {
+        "concise": 0.6,
+        "empathetic": 0.5,
+        "steps": 0.5
+      },
+      "counts": {
+        "concise": {
+          "live": 21,
+          "rated": 18,
+          "positive": 11,
+          "score": 0.6
+        },
+        "empathetic": {
+          "live": 2,
+          "rated": 2,
+          "positive": 1,
+          "score": 0.5
+        },
+        "steps": {
+          "live": 2,
+          "rated": 2,
+          "positive": 1,
+          "score": 0.5
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 27,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v3-balanced-exposure",
+      "strategy": "warmup",
+      "selected": "steps",
+      "greedy": "concise",
+      "epsilon": 0.1,
+      "minimum_live": 5,
+      "selection_probability": 0.5,
+      "eligible_ratings_at_selection": 23,
+      "scores": {
+        "concise": 0.6190476190476191,
+        "empathetic": 0.5,
+        "steps": 0.5
+      },
+      "counts": {
+        "concise": {
+          "live": 22,
+          "rated": 19,
+          "positive": 12,
+          "score": 0.6190476190476191
+        },
+        "empathetic": {
+          "live": 2,
+          "rated": 2,
+          "positive": 1,
+          "score": 0.5
+        },
+        "steps": {
+          "live": 2,
+          "rated": 2,
+          "positive": 1,
+          "score": 0.5
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 28,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v3-balanced-exposure",
+      "strategy": "warmup",
+      "selected": "empathetic",
+      "greedy": "concise",
+      "epsilon": 0.1,
+      "minimum_live": 5,
+      "selection_probability": 1.0,
+      "eligible_ratings_at_selection": 24,
+      "scores": {
+        "concise": 0.6190476190476191,
+        "empathetic": 0.5,
+        "steps": 0.6
+      },
+      "counts": {
+        "concise": {
+          "live": 22,
+          "rated": 19,
+          "positive": 12,
+          "score": 0.6190476190476191
+        },
+        "empathetic": {
+          "live": 2,
+          "rated": 2,
+          "positive": 1,
+          "score": 0.5
+        },
+        "steps": {
+          "live": 3,
+          "rated": 3,
+          "positive": 2,
+          "score": 0.6
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 29,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v3-balanced-exposure",
+      "strategy": "warmup",
+      "selected": "empathetic",
+      "greedy": "concise",
+      "epsilon": 0.1,
+      "minimum_live": 5,
+      "selection_probability": 0.5,
+      "eligible_ratings_at_selection": 25,
+      "scores": {
+        "concise": 0.6190476190476191,
+        "empathetic": 0.6,
+        "steps": 0.6
+      },
+      "counts": {
+        "concise": {
+          "live": 22,
+          "rated": 19,
+          "positive": 12,
+          "score": 0.6190476190476191
+        },
+        "empathetic": {
+          "live": 3,
+          "rated": 3,
+          "positive": 2,
+          "score": 0.6
+        },
+        "steps": {
+          "live": 3,
+          "rated": 3,
+          "positive": 2,
+          "score": 0.6
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 30,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v3-balanced-exposure",
+      "strategy": "warmup",
+      "selected": "steps",
+      "greedy": "concise",
+      "epsilon": 0.1,
+      "minimum_live": 5,
+      "selection_probability": 1.0,
+      "eligible_ratings_at_selection": 26,
+      "scores": {
+        "concise": 0.6190476190476191,
+        "empathetic": 0.5,
+        "steps": 0.6
+      },
+      "counts": {
+        "concise": {
+          "live": 22,
+          "rated": 19,
+          "positive": 12,
+          "score": 0.6190476190476191
+        },
+        "empathetic": {
+          "live": 4,
+          "rated": 4,
+          "positive": 2,
+          "score": 0.5
+        },
+        "steps": {
+          "live": 3,
+          "rated": 3,
+          "positive": 2,
+          "score": 0.6
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 31,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v3-balanced-exposure",
+      "strategy": "warmup",
+      "selected": "empathetic",
+      "greedy": "steps",
+      "epsilon": 0.1,
+      "minimum_live": 5,
+      "selection_probability": 0.5,
+      "eligible_ratings_at_selection": 27,
+      "scores": {
+        "concise": 0.6190476190476191,
+        "empathetic": 0.5,
+        "steps": 0.6666666666666666
+      },
+      "counts": {
+        "concise": {
+          "live": 22,
+          "rated": 19,
+          "positive": 12,
+          "score": 0.6190476190476191
+        },
+        "empathetic": {
+          "live": 4,
+          "rated": 4,
+          "positive": 2,
+          "score": 0.5
+        },
+        "steps": {
+          "live": 4,
+          "rated": 4,
+          "positive": 3,
+          "score": 0.6666666666666666
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 32,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v3-balanced-exposure",
+      "strategy": "warmup",
+      "selected": "steps",
+      "greedy": "steps",
+      "epsilon": 0.1,
+      "minimum_live": 5,
+      "selection_probability": 1.0,
+      "eligible_ratings_at_selection": 28,
+      "scores": {
+        "concise": 0.6190476190476191,
+        "empathetic": 0.5714285714285714,
+        "steps": 0.6666666666666666
+      },
+      "counts": {
+        "concise": {
+          "live": 22,
+          "rated": 19,
+          "positive": 12,
+          "score": 0.6190476190476191
+        },
+        "empathetic": {
+          "live": 5,
+          "rated": 5,
+          "positive": 3,
+          "score": 0.5714285714285714
+        },
+        "steps": {
+          "live": 4,
+          "rated": 4,
+          "positive": 3,
+          "score": 0.6666666666666666
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 33,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v3-balanced-exposure",
+      "strategy": "exploit",
+      "selected": "steps",
+      "greedy": "steps",
+      "epsilon": 0.1,
+      "minimum_live": 5,
+      "selection_probability": 0.9333333333333333,
+      "eligible_ratings_at_selection": 29,
+      "scores": {
+        "concise": 0.6190476190476191,
+        "empathetic": 0.5714285714285714,
+        "steps": 0.7142857142857143
+      },
+      "counts": {
+        "concise": {
+          "live": 22,
+          "rated": 19,
+          "positive": 12,
+          "score": 0.6190476190476191
+        },
+        "empathetic": {
+          "live": 5,
+          "rated": 5,
+          "positive": 3,
+          "score": 0.5714285714285714
+        },
+        "steps": {
+          "live": 5,
+          "rated": 5,
+          "positive": 4,
+          "score": 0.7142857142857143
+        }
+      },
+      "verified": true
+    },
+    {
+      "sequence": 34,
+      "scope": {
+        "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+        "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+      },
+      "policy_version": "epsilon-greedy-v3-balanced-exposure",
+      "strategy": "exploit",
+      "selected": "steps",
+      "greedy": "steps",
+      "epsilon": 0.1,
+      "minimum_live": 5,
+      "selection_probability": 0.9333333333333333,
+      "eligible_ratings_at_selection": 30,
+      "scores": {
+        "concise": 0.6190476190476191,
+        "empathetic": 0.5714285714285714,
+        "steps": 0.75
+      },
+      "counts": {
+        "concise": {
+          "live": 22,
+          "rated": 19,
+          "positive": 12,
+          "score": 0.6190476190476191
+        },
+        "empathetic": {
+          "live": 5,
+          "rated": 5,
+          "positive": 3,
+          "score": 0.5714285714285714
+        },
+        "steps": {
+          "live": 6,
+          "rated": 6,
+          "positive": 5,
+          "score": 0.75
+        }
+      },
+      "verified": true
+    }
+  ],
+  "limitations": [
+    "Warm-up is exploration, not reward-driven adaptation. A transition requires two verified exploitation decisions with different greedy choices and changed prior feedback.",
+    "Log reconstruction is not authenticated user identity or proof of improved quality. Votes may be selective; fixed-style history can warm-start the same scope.",
+    "The original v2 session and continuation overlap when using the same log directory. Do not add their counts. No production customer inference."
+  ]
+}
