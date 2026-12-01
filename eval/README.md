@@ -50,3 +50,10 @@ Copy timing_template.csv and enter paired staff-time observations, including tim
     uv run python eval/summarize_timing.py path/to/observations.csv
 
 A negative difference means the assisted workflow took longer. The summary uses only the entered observations.
+
+## Evidence index (release)
+
+- Historical v1: files directly under `eval/`; v2 and v3: `eval/runs/v2/` and `eval/runs/v3/`. Use `uv run python eval/submission_audit.py --run v3` for the historical human-rated metrics.
+- Comparative template baseline: `eval/audit/template_baseline_summary.json`; drift, bandit simulation, routing safety, and factual replay results are under `eval/audit/`.
+- Controlled live study: `eval/controlled_runs/live-four-arm/` contains all 184 checkpoints and a separate blank human-review worksheet. `uv run python eval/analyze_live_evidence.py` checks the saved operational results and AI assessments; these are not human labels. Do not overwrite this run. `uv run python eval/score_controlled_study.py --name live-four-arm` scores genuine human labels only if supplied in the worksheet.
+- Real feedback: `uv run python eval/bandit_evidence.py` reads local app logs, not the simulation. See [release verification](../RELEASE_CLOSURE.md) for a hosted/database check. Keep raw logs and credentials out of Git.

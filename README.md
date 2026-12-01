@@ -1,6 +1,17 @@
 # ParcelPilot
 
-ParcelPilot routes structured parcel-support cases and drafts a policy-based reply for staff. Start with [setup](SETUP.md), [evaluation evidence and reruns](eval/README.md), or the [team report draft](REPORT.md).
+ParcelPilot routes anonymous structured parcel-support cases using tabular logistic regression and a mandatory review floor, then drafts a response using a Gemini policy-lookup agent. Staff approve every draft; the prototype sends nothing and never authorizes refunds.
+
+**Start here:** [Setup](SETUP.md) · [Official report](REPORT.md) · [Evaluation evidence](eval/README.md) · [Release verification](RELEASE_CLOSURE.md).
+
+```bash
+uv sync --frozen
+DEMO_MODE=1 uv run python app.py  # offline demonstration only
+# With a privately configured GEMINI_API_KEY:
+DEMO_MODE=0 ENABLE_FACT_GUARD=0 ENABLE_BANDIT=0 DRIFT_POLICY=legacy uv run python app.py
+```
+
+The evaluated default uses prompt v3 and legacy PSI; v4 and joint PSI remain optional candidates. The historical human-rated v3 experiment and the newer four-arm operational study are distinct. See REPORT.md for the decision and limitations. The original course assignment follows unchanged.
 
 ## Course assignment
 
