@@ -9,7 +9,7 @@
 | Alejandra | alegova210 | Evaluation cases, human labels, drift reference/shifted data, Gemini retries, LLM-judge analysis |
 | Emilia | emiliagranjam | Draft failure analysis, prompts v2 and v3, quality flags, routing safety floor, LLM judge v2, v3 evaluation |
 | Gonzalo | GDominguez13 | Application integration and UI, reproducibility, monitoring and release QA (AI-assisted development) |
-| | | |
+| Alexia | alexiachm | Independent prompt v3 variant (PR #6), its live evaluation, 22 human labels and judge comparison, part of report |
 | | | |
 
 ## Log
@@ -44,3 +44,6 @@
 | 2026-12-01 | Gonzalo | Integrated and ran the four-arm controlled study (PR #14), 184 evaluations and 68 tests; reproduced the separate ChatGPT assessment and contingency replay without adding human labels. |
 | 2026-12-01 | Gonzalo | Integrated release verification and immediate feedback updates (PR #15); ran all 76 tests and the local HTTP check, and collected ten genuine ratings across eleven live adaptive requests. |
 | 2026-12-01 | Gonzalo | Verified the public Render endpoint, two live Gemini responses, one refusal and three matching PostgreSQL records, then reread the same records after a reported service restart (PR #16). |
+| 2026-11-29 | Alexia | Wrote an independent prompt v3 in pipeline.py (PR #6): the model gets no internal review reason and a customer next step instead; reasons kept for staff. Added 3 quality flags and 2 unit tests (with AI assistance) |
+| 2026-11-29 | Alexia | Live evaluation of that variant (39 live replies, €0.014, median 1.28 s) and labelled 22 replies PASS/FAIL: 19 PASS / 3 FAIL, all 7 review cases PASS. The first 7 were decided one by one while an AI assistant explained the criteria,then the other 15 were also decided with AI checking |
+| 2026-11-29 | Alexia | Ran the original LLM judge on these labels: agreement 50% (11 of 22); it passes all 3 human FAILs and fails 8 human PASSes, which supports using human labels as the reference |
