@@ -7,7 +7,7 @@
 | First name | GitHub username | Main areas |
 |---|---|---|
 | Alejandra | alegova210 | Evaluation cases, human labels, drift reference/shifted data, Gemini retries, LLM-judge analysis |
-| Emilia | emiliagranjam (also commits as egranjaieu2022, same person) | Draft failure analysis, prompts v2 and v3, quality flags, routing safety floor, LLM judge v2, v3 and held-out evaluation, app decision explanations |
+| Emilia | emiliagranjam (also egranjaieu2022, same person) | Draft failure analysis, prompts v2 and v3, quality flags, routing safety floor, LLM judge v2, v3 and held-out evaluation, app decision explanations |
 | Gonzalo | GDominguez13 | Application integration and UI, reproducibility, monitoring and release QA (AI-assisted development) |
 | Alexia | alexiachm | Independent prompt v3 variant (PR #6), its live evaluation, 22 human labels and judge comparison, part of report |
 | Adolfo | adolfogutierrezd | TBF |
