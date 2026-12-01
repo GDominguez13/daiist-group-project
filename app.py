@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 import os
+import json
 import time
 import html
 import gradio as gr
+import pandas as pd
 import env
 import logbook
 import monitor
@@ -44,6 +46,15 @@ CSS = """
 .pipeline-strip div {border:1px solid var(--border-color-primary);border-radius:8px;padding:8px;min-width:0;}
 .pipeline-strip b {font-size:11px;display:block;margin-bottom:3px;}
 .pipeline-strip small {font-size:11px;color:var(--body-text-color-subdued);display:block;}
+.route .case-line {margin:10px 0 0;font-size:12.5px;font-variant-numeric:tabular-nums;opacity:.92;}
+.route .why {margin:10px 0 0;padding-top:9px;border-top:1px solid rgba(0,0,0,.12);}
+.route .why b {font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+.route .why ul {margin:5px 0 0;padding-left:18px;}
+.route .why li {font-size:13px;margin:2px 0;}
+.kpi span {display:block;font-size:11px;color:var(--body-text-color-subdued);margin-top:3px;}
+.pipeline-strip div.done {border-color:#3b6fb6;background:var(--background-fill-secondary);}
+.pipeline-strip div.stop {border-color:#a42e2e;}
+.pipeline-strip div.todo {border-style:dashed;}
 #footer {color:var(--body-text-color-subdued); font-size:12px; margin:10px 0;}
 @media(max-width:600px){.gradio-container{padding:10px!important;}#hero{padding:15px;}#hero h1{font-size:24px;}.panel{padding:12px;}.pipeline-strip{grid-template-columns:1fr;}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));}}
 """
@@ -89,15 +100,122 @@ def on_run(raw_input: str):
     return assess(raw_input)[:4]
 
 
-def route_card(kind, heading, detail):
+def route_card(kind, heading, detail, summary="", reasons=(), why_label="Why"):
+    extra = f'<div class="case-line">{html.escape(summary)}</div>' if summary else ""
+    if reasons:
+        extra += (f'<div class="why"><b>{html.escape(why_label)}</b><ul>'
+                  + "".join(f"<li>{html.escape(reason)}</li>" for reason in reasons) + "</ul></div>")
     return (f'<div class="route {kind}"><small>HANDLING DECISION</small>'
-            f'<strong>{html.escape(heading)}</strong><p>{html.escape(detail)}</p></div>')
+            f'<strong>{html.escape(heading)}</strong><p>{html.escape(detail)}</p>{extra}</div>')
 
 
 def cards(items):
-    return '<div class="kpis">' + ''.join(f'<div class="kpi"><small>{html.escape(str(k))}</small><b>{html.escape(str(v))}</b></div>' for k,v in items) + '</div>'
+    """KPI tiles from (label, value) or (label, value, small note) tuples."""
+    def tile(item):
+        label, value, *note = item
+        small = f"<span>{html.escape(str(note[0]))}</span>" if note else ""
+        return f'<div class="kpi"><small>{html.escape(str(label))}</small><b>{html.escape(str(value))}</b>{small}</div>'
+    return '<div class="kpis">' + ''.join(tile(item) for item in items) + '</div>'
 
 EMPTY = route_card("empty", "Ready for assessment", "Choose a scenario or enter anonymous case details.")
+
+# --- Display-only helpers: they explain data already in the record and change no decision. ---
+ISSUE_NAMES = {"late_delivery": "Late delivery", "damaged_item": "Damaged item",
+               "missing_parcel": "Missing parcel", "refund_request": "Refund request"}
+FLAG_NAMES = {"internal_jargon": "internal wording", "missing_handoff": "no hand-off to a colleague",
+              "staff_promise_in_routine": "promises staff review on a routine case",
+              "third_person": "calls the customer 'the customer'"}
+
+
+def case_summary(issue, days, contacts, value, damaged, refund) -> str:
+    """The six fields in plain words, for the agent only."""
+    days, contacts = int(days), int(contacts)
+    parts = [ISSUE_NAMES.get(issue, "Unsupported issue"),
+             "not late" if days == 0 else f"{days} day{'s' * (days != 1)} late",
+             "first contact" if contacts == 0 else f"{contacts} previous contact{'s' * (contacts != 1)}",
+             f"€{float(value):,.2f} item", "item damaged" if damaged else "not damaged"]
+    if refund:
+        parts.append("refund requested")
+    return " · ".join(parts)
+
+
+def why_review(record) -> list[str]:
+    """Every reason the case goes to a colleague, taken from the logged outputs."""
+    a, b = record["outputs"]["component_a"], record["outputs"]["component_b"]
+    reasons = [text[:1].upper() + text[1:] for text in a.get("rule_reasons", [])]
+    if a.get("ml_label") == "review":
+        verdict = "is unsure about this case" if a.get("uncertain") else "flags this case"
+        reasons.append(f"The routing model {'also ' if reasons else ''}{verdict} "
+                       f"(review score {a['review_probability']:.0%})")
+    if b.get("mode") == "api_error_fallback":
+        reasons.append("Gemini was unavailable, so the draft is a local fallback text")
+    elif b.get("mode") == "offline_demo":
+        reasons.append("No live Gemini draft: offline demo mode")
+    if b.get("quality_flags"):
+        reasons.append("The draft check flagged: " + ", ".join(
+            FLAG_NAMES.get(flag, str(flag).replace("_", " ")) for flag in b["quality_flags"]))
+    return reasons
+
+
+FLOW_DEFAULT = (("01 · Classify", "ML + review rules", ""), ("02 · Draft", "Gemini + policy lookup", ""),
+                ("03 · Approve", "Human decision", ""))
+
+
+def flow_strip(steps=FLOW_DEFAULT) -> str:
+    return ('<div class="pipeline-strip" aria-label="Processing workflow">' + "".join(
+        f'<div class="{state}"><b>{html.escape(title)}</b><small>{html.escape(text)}</small></div>'
+        for title, text, state in steps) + "</div>")
+
+
+def flow_result(record, issue) -> str:
+    """The same three steps, filled in with what happened to this case."""
+    a, b = record["outputs"]["component_a"], record["outputs"]["component_b"]
+    if a["label"] == "out_of_scope":
+        return flow_strip((("01 · Classify", "Rejected at the input check", "stop"),
+                           ("02 · Draft", "Not called", "todo"), ("03 · Approve", "Fix the case fields", "todo")))
+    step1 = (("Review · rule applied" if a.get("rule_reasons") else "Review · model score")
+             if a["label"] == "review" else f"Routine · score {a['review_probability']:.0%}")
+    step2 = {"gemini_agent": f"Gemini + {ISSUE_NAMES.get(issue, issue).lower()} policy",
+             "api_error_fallback": "Gemini down · fallback text",
+             "offline_demo": "Offline demo · no live AI"}.get(b.get("mode"), str(b.get("mode")))
+    step3 = "A colleague checks it" if record["review"] else "You check, copy & rate"
+    return flow_strip((("01 · Classify", step1, "done"), ("02 · Draft", step2, "done"), ("03 · Approve", step3, "")))
+
+
+REASON_GROUPS = (("missing parcel", "Missing parcel (rule)"), ("days late", "8+ days late (rule)"),
+                 ("contacted us", "3+ previous contacts (rule)"), ("high value", "Item worth €220+ (rule)"),
+                 ("damaged and a refund", "Damaged + refund requested (rule)"))
+
+
+def review_reason_counts(logs: pd.DataFrame) -> pd.DataFrame | None:
+    """Why recent cases went to a colleague. A case can count under several reasons."""
+    if logs.empty or "outputs" not in logs:
+        return None
+    reviewed = logs.tail(monitor.WINDOW)
+    reviewed = reviewed[reviewed["review"].astype(bool)]
+    if reviewed.empty:
+        return pd.DataFrame({"reason": ["No case sent to a colleague yet"], "cases": [0], "share of reviewed": ["—"]})
+    counts: dict[str, int] = {}
+    for outputs in reviewed["outputs"]:
+        outputs = json.loads(outputs) if isinstance(outputs, str) else (outputs or {})
+        a, b = outputs.get("component_a", {}), outputs.get("component_b", {})
+        found = {next((name for key, name in REASON_GROUPS if key in text), "Other rule")
+                 for text in a.get("rule_reasons") or []}
+        if a.get("label") == "out_of_scope":
+            found.add("Input rejected (out of scope)")
+        if a.get("ml_label") == "review":
+            found.add("Routing model score")
+        if b.get("mode") == "api_error_fallback":
+            found.add("Gemini unavailable (fallback)")
+        if b.get("mode") == "offline_demo":
+            found.add("Offline demo (no live AI)")
+        if b.get("quality_flags"):
+            found.add("Draft quality flag")
+        for name in found or {"Older log without reasons"}:
+            counts[name] = counts.get(name, 0) + 1
+    table = pd.DataFrame(sorted(counts.items(), key=lambda item: -item[1]), columns=["reason", "cases"])
+    table["share of reviewed"] = (table["cases"] / len(reviewed)).map("{:.0%}".format)
+    return table
 
 
 def run_form(issue,days,contacts,value,damaged,refund):
@@ -108,22 +226,26 @@ def run_form(issue,days,contacts,value,damaged,refund):
     a,reply,status,rid,needs_review,record = assess(raw)
     b = record["outputs"]["component_b"]
     mode = b.get("mode","unknown")
+    summary = case_summary(issue,days,contacts,value,damaged,refund)
     if a["label"] == "out_of_scope":
         decision = route_card("rejected","Input rejected","This case is outside the supported process or has invalid fields.")
     elif needs_review:
         detail = "A support specialist must review this case before responding."
         if mode != "gemini_agent": detail = "Live Gemini unavailable. Local fallback only; staff review required."
-        decision = route_card("review","Staff review required",detail)
+        decision = route_card("review","Staff review required",detail,summary,why_review(record),"Why a colleague checks it")
     elif b.get("quality_flags"):
-        decision = route_card("review","Routine route · draft warning","Automated checks flagged this draft. Inspect the warnings before use. The logged routing decision is unchanged.")
+        decision = route_card("review","Routine route · draft warning","Automated checks flagged this draft. Inspect the warnings before use. The logged routing decision is unchanged.",summary,why_review(record),"Draft warning")
     else:
-        decision = route_card("routine","Routine case","Check the suggested draft before sending it. No message has been sent.")
+        decision = route_card("routine","Routine case","Check the suggested draft before sending it. No message has been sent.",summary,
+                              [f"No review rule applies and the routing model does not flag it (review score {a['review_probability']:.0%})."],"Why it is routine")
     risk = "Not applicable" if a["label"] == "out_of_scope" else f"{a['review_probability']:.0%}"
     source_label = {"gemini_agent":"Live Gemini", "not_called":"Not called", "offline_demo":"Offline demo", "api_error_fallback":"Local fallback"}.get(mode,"Other mode")
-    metrics = cards([("Draft source",source_label),("Review score (uncalibrated)",risk),("Latency",f"{record['latency_s']:.2f} s"),("Tokens",record["tokens"]),("Estimated cost",f"€{record['cost_eur']:.5f}")])
+    metrics = cards([("Draft source",source_label),("Model review score",risk,"uncalibrated"),
+                     ("Response time",f"{record['latency_s']:.2f} s"),
+                     ("Estimated cost",f"€{record['cost_eur']:.5f}",f"{record['tokens']:,} tokens")])
     eligible = mode == "gemini_agent"
     feedback_text = "Rate the latest live draft after checking it." if eligible else "Feedback disabled for non-live replies."
-    return decision,reply,metrics,raw,a,status,rid if eligible else "",feedback_text
+    return decision,reply,metrics,raw,a,status,rid if eligible else "",feedback_text,flow_result(record,issue)
 
 
 def on_feedback(rid,value):
@@ -166,8 +288,22 @@ def on_refresh():
         metrics = cards([("Requests",0),("Review share","—"),("Median latency","—"),("Rated requests",0)])
     else:
         metrics = cards([("Requests",len(logs)),("Review share",f"{logs['review'].mean():.1%}"),("Median latency",f"{logs['latency_s'].median():.2f} s"),("Rated requests",int(logs['feedback'].notna().sum()))])
-    drift_table = None if reference is None else monitor.drift(reference,monitor.live_features(logs) if len(logs)>=monitor.MIN_WINDOW else reference.head(0))
-    return metrics,alert,monitor.summary(logs),monitor.quality(logs),drift_table,monitor.prompt_feedback(logs)
+    # Show the chart and the PSI table only when they can say something; otherwise say why not.
+    signals = monitor.quality(logs)
+    enough_time = signals is not None and not signals.empty and signals["time"].nunique() >= 2
+    quality_note = "" if enough_time else ("The chart plots hourly averages, so it appears once logged requests "
+                                           "span at least two hours.")
+    enough_rows = reference is not None and len(logs) >= monitor.MIN_WINDOW
+    drift_table = monitor.drift(reference,monitor.live_features(logs)) if enough_rows else None
+    if reference is None:
+        drift_note = "Reference features unavailable, so drift cannot be computed."
+    elif not enough_rows:
+        drift_note = f"The PSI table appears after {monitor.MIN_WINDOW} logged requests (now {len(logs)})."
+    else:
+        drift_note = ""
+    return (metrics,alert,monitor.summary(logs),gr.update(value=signals if enough_time else None,visible=enough_time),
+            gr.update(value=drift_table,visible=enough_rows),monitor.prompt_feedback(logs),
+            quality_note,drift_note,review_reason_counts(logs))
 
 
 with gr.Blocks(title=TITLE) as demo:
@@ -192,7 +328,7 @@ with gr.Blocks(title=TITLE) as demo:
                     damaged=gr.Checkbox(label="Item damaged")
                     refund=gr.Checkbox(label="Refund requested")
                 run_button=gr.Button("Assess case & draft reply",variant="primary",elem_id="run-btn")
-                gr.HTML('<div class="pipeline-strip" aria-label="Processing workflow"><div><b>01 · Classify</b><small>ML + review rules</small></div><div><b>02 · Draft</b><small>Gemini + policy lookup</small></div><div><b>03 · Approve</b><small>Human decision</small></div></div>')
+                flow=gr.HTML(flow_strip())
             with gr.Column(scale=7,min_width=320,elem_classes=["panel"]):
                 gr.Markdown("## 02 / Assessment\nReview the recommended handling decision and suggested wording.",elem_classes=["section-head"])
                 decision=gr.HTML(EMPTY,elem_id="decision-card")
@@ -212,14 +348,14 @@ with gr.Blocks(title=TITLE) as demo:
             # Bind each example by value; clear stale results and request ID on selection.
             def make_choice(values):
                 def choose():
-                    return (*values,EMPTY,"","","",None,"","","Assess the new case before rating.")
+                    return (*values,EMPTY,"","","",None,"","","Assess the new case before rating.",flow_strip())
                 return choose
-            button.click(make_choice(example),inputs=None,outputs=inputs+[decision,reply,metrics,assessed,out_a,status,rid,feedback],api_name=False)
+            button.click(make_choice(example),inputs=None,outputs=inputs+[decision,reply,metrics,assessed,out_a,status,rid,feedback,flow],api_name=False)
         def clear_assessment():
-            return EMPTY,"","","",None,"","","Assess the edited case before rating."
+            return EMPTY,"","","",None,"","","Assess the edited case before rating.",flow_strip()
         for field in inputs:
-            field.input(clear_assessment, inputs=None, outputs=[decision,reply,metrics,assessed,out_a,status,rid,feedback],api_name=False)
-        run_button.click(run_form,inputs,[decision,reply,metrics,assessed,out_a,status,rid,feedback],api_name=False)
+            field.input(clear_assessment, inputs=None, outputs=[decision,reply,metrics,assessed,out_a,status,rid,feedback,flow],api_name=False)
+        run_button.click(run_form,inputs,[decision,reply,metrics,assessed,out_a,status,rid,feedback,flow],api_name=False)
         up.click(lambda request_id:on_feedback(request_id,1),rid,feedback,api_name=False)
         down.click(lambda request_id:on_feedback(request_id,-1),rid,feedback,api_name=False)
         api_input=gr.Textbox(visible=False)
@@ -236,17 +372,21 @@ with gr.Blocks(title=TITLE) as demo:
         alert_box=gr.Markdown()
         with gr.Row(equal_height=False):
             with gr.Column(scale=3,elem_classes=["panel"]):
-                quality_plot=gr.LinePlot(x="time",y="value",color="signal",label="Quality signals over time",height=310)
+                gr.Markdown("### Quality signals over time")
+                quality_note=gr.Markdown()
+                quality_plot=gr.LinePlot(x="time",y="value",color="signal",label="Quality signals over time",show_label=False,height=310)
                 gr.Markdown("Review share, confidence and negative ratings are operational proxies, not ground-truth accuracy.")
+                reasons_table=gr.Dataframe(label=f"Why cases went to a colleague · last {monitor.WINDOW} requests (a case can have several reasons)",interactive=False,wrap=True)
             with gr.Column(scale=2,elem_classes=["panel"]):
-                summary_table=gr.Dataframe(label="Operational summary",interactive=False)
+                summary_table=gr.Dataframe(label="Operational summary",interactive=False,wrap=True,column_widths=["60%","40%"])
         with gr.Group(elem_classes=["panel"]):
             gr.Markdown("### Input distribution drift\nPopulation Stability Index (PSI) compares recent request features with the saved reference. The policy column identifies legacy or calibrated thresholds and fallback. An alert is a signal to investigate, not proof of model failure.")
+            drift_note=gr.Markdown()
             drift_table=gr.Dataframe(label=f"PSI · last {monitor.WINDOW} requests",interactive=False)
         with gr.Accordion("Experimental prompt feedback / optional RL",open=False):
             bandit_table=gr.Dataframe(label="Observed feedback from live agent requests",interactive=False)
             gr.Markdown("Reward scores use live replies from the current model, prompt and routing version only. The greedy preference is the highest smoothed score. The optional balanced pilot first explores least-exposed styles, then uses 10% epsilon-greedy exploration. Warm-up choices are not evidence of reward-driven adaptation. Ratings may be biased and do not establish correctness.")
-        monitored=[dashboard,alert_box,summary_table,quality_plot,drift_table,bandit_table]
+        monitored=[dashboard,alert_box,summary_table,quality_plot,drift_table,bandit_table,quality_note,drift_note,reasons_table]
         refresh.click(on_refresh,None,monitored,api_name=False)
         monitoring_tab.select(on_refresh,None,monitored,api_name=False)
     gr.Markdown("ParcelPilot · Academic prototype · No customer identifiers · Human approval required",elem_id="footer")
