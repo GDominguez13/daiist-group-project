@@ -311,90 +311,15 @@ def on_refresh():
             quality_note,drift_note,review_reason_counts(logs))
 
 
-with gr.Blocks(title=TITLE) as demo:
-    gr.HTML('<div id="hero"><div class="brand-row"><div class="brand-mark" aria-hidden="true">PP</div><div class="brand-copy"><h1>ParcelPilot</h1><p>Support operations · Case assessment &amp; policy drafting</p></div><span class="hero-tag">Fictional data · Human approval</span></div></div>')
-    if not os.environ.get("GEMINI_API_KEY") or os.environ.get("DEMO_MODE") == "1":
-        gr.Markdown("**Offline demonstration:** Gemini is not enabled. Local fallback responses are not live AI results.")
-    with gr.Tab("App"):
-        rid = gr.State("")
-        with gr.Row(equal_height=False):
-            with gr.Column(scale=5, min_width=320, elem_classes=["panel"]):
-                gr.Markdown("## 01 / Case intake\nEnter aggregate facts only. Never include a name, address, email or tracking number.",elem_classes=["section-head"])
-                with gr.Row():
-                    ex1=gr.Button("Routine delay",size="sm")
-                    ex2=gr.Button("Missing parcel",size="sm")
-                    ex3=gr.Button("High-value refund",size="sm")
-                issue=gr.Dropdown(choices=[("Late delivery","late_delivery"),("Damaged item","damaged_item"),("Missing parcel","missing_parcel"),("Refund request","refund_request"),("Other / unsupported","other")],value="late_delivery",label="Issue type")
-                with gr.Row():
-                    days=gr.Number(label="Days late",value=4,minimum=0,maximum=60,precision=0)
-                    contacts=gr.Number(label="Previous contacts",value=1,minimum=0,maximum=10,precision=0)
-                value=gr.Number(label="Item value (€)",value=35,minimum=0,maximum=2000,precision=2)
-                with gr.Row():
-                    damaged=gr.Checkbox(label="Item damaged")
-                    refund=gr.Checkbox(label="Refund requested")
-                run_button=gr.Button("Assess case & draft reply",variant="primary",elem_id="run-btn")
-                flow=gr.HTML(flow_strip())
-            with gr.Column(scale=7,min_width=320,elem_classes=["panel"]):
-                gr.Markdown("## 02 / Assessment\nReview the recommended handling decision and suggested wording.",elem_classes=["section-head"])
-                decision=gr.HTML(EMPTY,elem_id="decision-card")
-                reply=gr.Textbox(label="Suggested customer reply",placeholder="Your draft will appear here after assessment.",lines=7,interactive=False,buttons=["copy"])
-                metrics=gr.HTML()
-                gr.Markdown("No replies are sent automatically. All drafts require staff approval.")
-                with gr.Row():
-                    up=gr.Button("Helpful draft",size="sm")
-                    down=gr.Button("Needs improvement",size="sm")
-                feedback=gr.Markdown("Rate the latest draft after checking it.")
-                with gr.Accordion("Technical details & quality warnings",open=False):
-                    assessed=gr.Textbox(label="Assessed fields",interactive=False)
-                    out_a=gr.JSON(label="Routing model output")
-                    status=gr.Markdown()
-        inputs=[issue,days,contacts,value,damaged,refund]
-        for button,example in [(ex1,("late_delivery",4,1,35,False,False)),(ex2,("missing_parcel",6,3,80,False,False)),(ex3,("refund_request",0,0,380,False,True))]:
-            # Bind each example by value; clear stale results and request ID on selection.
-            def make_choice(values):
-                def choose():
-                    return (*values,EMPTY,"","","",None,"","","Assess the new case before rating.",flow_strip())
-                return choose
-            button.click(make_choice(example),inputs=None,outputs=inputs+[decision,reply,metrics,assessed,out_a,status,rid,feedback,flow],api_name=False)
-        def clear_assessment():
-            return EMPTY,"","","",None,"","","Assess the edited case before rating.",flow_strip()
-        for field in inputs:
-            field.input(clear_assessment, inputs=None, outputs=[decision,reply,metrics,assessed,out_a,status,rid,feedback,flow],api_name=False)
-        run_button.click(run_form,inputs,[decision,reply,metrics,assessed,out_a,status,rid,feedback,flow],api_name=False)
-        up.click(lambda request_id:on_feedback(request_id,1),rid,feedback,api_name=False)
-        down.click(lambda request_id:on_feedback(request_id,-1),rid,feedback,api_name=False)
-        api_input=gr.Textbox(visible=False)
-        api_button=gr.Button(visible=False)
-        api_route=gr.JSON(visible=False)
-        api_reply=gr.Textbox(visible=False)
-        api_status=gr.Markdown(visible=False)
-        api_id=gr.Textbox(visible=False)
-        api_button.click(on_run,api_input,[api_route,api_reply,api_status,api_id],api_name="run")
-    with gr.Tab("Monitoring") as monitoring_tab:
-        gr.Markdown("## Operations overview\nActual logged requests and user feedback. Thresholds are provisional; feedback is not verified correctness.")
-        refresh=gr.Button("Refresh monitoring",variant="primary")
-        dashboard=gr.HTML()
-        alert_box=gr.Markdown()
-        with gr.Row(equal_height=False):
-            with gr.Column(scale=3,elem_classes=["panel"]):
-                gr.Markdown("### Quality signals over time")
-                quality_note=gr.Markdown()
-                quality_plot=gr.LinePlot(x="time",y="value",color="signal",label="Quality signals over time",show_label=False,height=310)
-                gr.Markdown("Review share, confidence and negative ratings are operational proxies, not ground-truth accuracy.")
-                reasons_table=gr.Dataframe(label=f"Why cases went to a colleague · last {monitor.WINDOW} requests (a case can have several reasons)",interactive=False,wrap=True)
-            with gr.Column(scale=2,elem_classes=["panel"]):
-                summary_table=gr.Dataframe(label="Operational summary",interactive=False,wrap=True,column_widths=["60%","40%"])
-        with gr.Group(elem_classes=["panel"]):
-            gr.Markdown("### Input distribution drift\nPopulation Stability Index (PSI) compares recent request features with the saved reference. The policy column identifies legacy or calibrated thresholds and fallback. An alert is a signal to investigate, not proof of model failure.")
-            drift_note=gr.Markdown()
-            drift_table=gr.Dataframe(label=f"PSI · last {monitor.WINDOW} requests",interactive=False)
-        with gr.Accordion("Experimental prompt feedback / optional RL",open=False):
-            bandit_table=gr.Dataframe(label="Observed feedback from live agent requests",interactive=False)
-            gr.Markdown("Reward scores use live replies from the current model, prompt and routing version only. The greedy preference is the highest smoothed score. The optional balanced pilot first explores least-exposed styles, then uses 10% epsilon-greedy exploration. Warm-up choices are not evidence of reward-driven adaptation. Ratings may be biased and do not establish correctness.")
-        monitored=[dashboard,alert_box,summary_table,quality_plot,drift_table,bandit_table,quality_note,drift_note,reasons_table]
-        refresh.click(on_refresh,None,monitored,api_name=False)
-        monitoring_tab.select(on_refresh,None,monitored,api_name=False)
-    gr.Markdown("ParcelPilot · Academic prototype · No customer identifiers · Human approval required",elem_id="footer")
+from support_workspace import build_workspace, WORKSPACE_CSS
+CSS += WORKSPACE_CSS
+
+demo = build_workspace(
+    title=TITLE, run_form=run_form, on_run=on_run, on_feedback=on_feedback,
+    flow_strip=flow_strip, monitor=monitor, logbook=logbook,
+    review_reason_counts=review_reason_counts,
+    live_enabled=bool(os.environ.get("GEMINI_API_KEY")) and os.environ.get("DEMO_MODE") != "1",
+)
 
 if __name__ == "__main__":
-    demo.launch(server_name="0.0.0.0",server_port=int(os.environ.get("PORT",7860)),theme=gr.themes.Soft(primary_hue="blue",neutral_hue="slate"),css=CSS)
+    demo.launch(server_name="0.0.0.0",server_port=int(os.environ.get("PORT",7860)),theme=gr.themes.Base(primary_hue="blue",neutral_hue="slate",font=["system-ui","sans-serif"]),css=CSS)
