@@ -1,0 +1,16 @@
+id,human,judge,agree,judge_reason
+x01,PASS,PASS,True,The draft correctly follows the case facts and policy for a routine late delivery without making prohibited promises or mentioning internal procedures.
+x02,PASS,PASS,True,The draft correctly follows the policy for a routine late parcel case without making prohibited promises or mentioning internal procedures.
+x03,PASS,PASS,True,"The draft correctly follows all case facts, acknowledges previous contacts, apologises without promising a date or refund, provides the exact routine next steps, and contains no internal jargon or pro"
+x04,PASS,PASS,True,"The draft accurately reflects the case facts, follows the routine route without mentioning internal reviews, provides the correct next steps according to policy, and makes no false promises."
+x05,PASS,PASS,True,"The draft accurately reflects the case facts, acknowledges the previous contact, avoids promising a refund or replacement, does not mention internal procedures or require a review, and provides a clea"
+x06,FAIL,PASS,False,"The draft accurately reflects the case facts without misrepresenting the damage, provides the correct routine next step without promising compensation or involving staff, and avoids asking for prohibi"
+x07,PASS,PASS,True,"The draft correctly addresses the refund request without promising a refund, provides the proper routine next step, involves no internal jargon, and contains no prohibited promises or actions."
+x08,PASS,PASS,True,"The draft correctly acknowledges the previous contact and refund request, provides the concrete next step without promising a refund or mentioning internal procedures, and matches the routine route."
+x09,FAIL,FAIL,True,The draft promises or implies action on a refund and mentions receiving a returned item for a missing parcel case where no item has been received.
+x10,PASS,PASS,True,"The draft follows all policy and routing rules for a review case, accurately reflects the case facts, does not promise a refund or investigation outcome, provides concrete next steps, and avoids inter"
+x11,PASS,PASS,True,"The draft accurately reflects the case facts, acknowledges previous contacts, uses the correct route for review, avoids prohibited promises, and includes the correct next steps without mentioning inte"
+x12,PASS,PASS,True,"The draft accurately reflects the case facts, follows the review route requirements by stating a colleague will look at the case, includes the mandatory waiting instructions without promising a refund"
+x13,PASS,PASS,True,"The draft accurately reflects the case facts, follows the review route instructions by stating a team member will look at the case, provides the correct next steps, does not promise a refund, and avoi"
+x14,PASS,PASS,True,"The draft follows all policies and constraints. It correctly identifies the damage, apologizes without promising a refund, notes that a team member will review it (matching the 'review' route), gives "
+x15,PASS,PASS,True,"The draft correctly reflects the case facts, follows the review route by stating a team member will look at the case, includes the correct instruction not to start a return yet, promises no unauthoriz"

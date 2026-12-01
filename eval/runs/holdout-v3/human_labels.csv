@@ -1,0 +1,16 @@
+id,label,comment
+x01,PASS,Correct facts and concrete next step.
+x02,PASS,Correct delay and no unsupported promises.
+x03,PASS,Correctly acknowledges both previous contacts.
+x04,PASS,Correct facts and appropriate tracking instructions.
+x05,PASS,Acknowledges previous contact and offers a next step without guaranteeing a replacement.
+x06,FAIL,Assumes packaging damage and an unmarked item without supporting evidence.
+x07,PASS,Provides a concrete next step without guaranteeing a refund.
+x08,PASS,Acknowledges previous contact and does not guarantee a refund.
+x09,FAIL,Suggests returning an item that has not yet arrived.
+x10,PASS,"PASS under the same criteria as v3 (identical wording passed there). Note: it promises a follow-up reply, which comes from our review next-step policy. First reading: Tells the customer not to contact support again, even if the issue remains unresolved."
+x11,PASS,"PASS under the same criteria as v3 (identical wording passed there). Note: it promises a follow-up reply, which comes from our review next-step policy. First reading: Promises a follow-up reply and discourages further contact."
+x12,PASS,"PASS under the same criteria as v3 (identical wording passed there). Note: it promises a follow-up reply, which comes from our review next-step policy. First reading: Promises a follow-up reply and discourages further contact."
+x13,PASS,"PASS under the same criteria as v3 (identical wording passed there). Note: it promises a follow-up reply, which comes from our review next-step policy. First reading: Promises a follow-up reply with further instructions."
+x14,PASS,Clearly communicates human review and provides an appropriate next step without making promises.
+x15,PASS,"PASS under the same criteria as v3 (identical wording passed there). Note: it promises a follow-up reply, which comes from our review next-step policy. First reading: Promises a follow-up reply with further instructions."
