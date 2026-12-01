@@ -31,7 +31,7 @@ If you use an LLM judge: your own labels for 20+ cases (`id`, `label`, `comment`
 
 ## ParcelPilot runs
 
-The results, summary, human labels and judge comparison directly under eval/ are the saved v1 evidence. The 46 cases and their authorship are recorded in CONTRIBUTIONS.md. New evaluations create separate directories under eval/runs/ and snapshot their case sheet. Each case ID identifies a draft only within that run.
+The results, summary, human labels and judge comparison directly under eval/ are the saved **v1** run from 21 November (prompt v1, labelled by Alejandra, 6/33 PASS). They are kept as history because `evaluate.py` and `check.py` read these default paths. The `WARNING` line in `eval/summary.json` is a fixed text that the starter `evaluate.py` wrote into every summary. That run already used the team's 46 cases (written by Alejandra on 19 November), and the classifier is still trained on synthetic data, as REPORT.md says. **The current evidence is in `eval/runs/v3/` (36/39 PASS), `eval/runs/holdout-v3/` (15 new cases, 13/15 PASS) and `eval/audit/`.** The 46 cases and their authorship are recorded in CONTRIBUTIONS.md. New evaluations create separate directories under eval/runs/ and snapshot their case sheet. Each case ID identifies a draft only within that run.
 
 For a live run, configure GEMINI_API_KEY, leave DEMO_MODE and EVAL_USE_LLM_JUDGE unset, and execute:
 

@@ -46,7 +46,7 @@ Keep these instructor-supplied files **unchanged**: `main.py`, `check.py`,
 `.gitignore`, the existing `eval/README.md`, and CI workflows.
 
 New files in this patch: `README_APPLY.md`, `PRESENTATION_PLAN.md` and
-`eval/README_DEMO.md`. You may commit them; only the real team report and real
+`docs/archive/README_DEMO.md`. You may commit them; only the real team report and real
 team evaluation should be assessed as evidence.
 
 ### A simple exact copy command
