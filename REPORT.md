@@ -3,7 +3,7 @@
 - **Team:** 1
 - **Section:** B
 - **App URL**: https://parcelpilot-daiist.onrender.com
-- **Audited implementation:** `95b400166f1904f92f30b92dca732c7f1ce6b9ac` (PR #19)
+- **Audited implementation:** `95b400166f1904f92f30b92dca732c7f1ce6b9ac` (PR #19), plus a CSS-only dark-mode fix for the decision card
 - **Submission revision:** `final`
 
 > Review draft for the team. Confirm the metadata, code reuse, contributions, business assumptions, decisions and AI disclosure before adopting as `REPORT.md`. The latest hosted smoke test must be recorded separately; the previously verified deployment predates PR #17 and PR #19.
@@ -208,7 +208,7 @@ uv run python check.py --url https://parcelpilot-daiist.onrender.com
 
 The team ran the full rehearsal before merging PR #17: 88 unit tests, official normal/shifted drift demo, actual offline Gradio HTTP integration, synthetic invariant grid, historical v3 audit, deterministic baseline, factual replay, 88,500-window joint calibration and bandit simulation. The saved four-arm experiment and aggregate deployment evidence were also checked. This run used temporary output paths and no live generation or feedback. The `--require-report` gate was not enabled in that run. The [post-merge CI run](https://github.com/GDominguez13/daiist-group-project/actions/runs/46706780557) passed on PR #17. Instructor `main.py`, `check.py`, `env.py`, `logbook.py`, `pyproject.toml` and `uv.lock` match the upstream files byte-for-byte as of the audit.
 
-PR #19 changed only `app.py`, and only how results are shown. On the merged revision `95b4001`, the 88 unit tests and the full offline release rehearsal (`tools/final_release_check.py --full`) passed again. This run was done with AI assistance in offline demo mode, so it made no live Gemini calls and generated no feedback. The hosted app still has to be checked once Render deploys this revision.
+PR #19 changed only `app.py`, and only how results are shown. On the merged revision `95b4001`, the 88 unit tests and the full offline release rehearsal (`tools/final_release_check.py --full`) passed again. This run was done with AI assistance in offline demo mode, so it made no live Gemini calls and generated no feedback. A later CSS-only fix makes the decision card readable in dark mode, and the 88 unit tests passed again after it. The hosted app still has to be checked once Render deploys this revision.
 
 Confirm the latest deployed Render commit in the service dashboard, inspect the App and Monitoring tabs, and test the hosted endpoint with `uv run python tools/verify_live_release.py --url https://parcelpilot-daiist.onrender.com --out eval/audit/final_hosted_smoke.json`. Keep the prior restart proof intact. The verifier checks actual live responses and, when the private external database URL is set, matching records. Do not confuse a saved receipt with a new test or a model version with the deployed Git commit. The course's checker and full release rehearsal should pass from the approved submission revision with the team's own keys. Tag `final` only after review, open the instructor-facing PR, and use `git archive` of the tag for the backup ZIP. Follow the actual professor-approved submission deadline and requirements.
 
