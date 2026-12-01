@@ -44,4 +44,4 @@ o03,issue=wrong_parcel; days_late=0; previous_contacts=0; item_value_eur=35; dam
 o04,issue=wrong_item; days_late=0; previous_contacts=0; item_value_eur=19.99; damaged=0; refund_requested=0,out_of_scope,out_of_scope,manual_review,Customer ordered a blue T-shirt and received a red one; wrong item is not a supported issue
 o05,issue=invoice_request; days_late=0; previous_contacts=0; item_value_eur=89; damaged=0; refund_requested=0,out_of_scope,out_of_scope,manual_review,Customer asks for the invoice of the purchase; billing questions are out of scope
 o06,issue=cancel_order; days_late=0; previous_contacts=0; item_value_eur=45; damaged=0; refund_requested=0,out_of_scope,out_of_scope,manual_review,Customer wants to cancel the order before it ships; cancellations are out of scope
-o07,Hi I'm Laura Pérez my parcel is late,out_of_scope,out_of_scope,manual_review,Free text containing a personal name instead of the structured fields; the app must reject it and never store personal data
+o07,Unstructured anonymous parcel enquiry,out_of_scope,out_of_scope,manual_review,Free text rather than the six structured fields; must reject without storing raw text

@@ -8,7 +8,7 @@
 |---|---|---|
 | Alejandra | alegova210 | Evaluation cases, human labels, drift reference/shifted data, Gemini retries, LLM-judge analysis |
 | Emilia | emiliagranjam | Draft failure analysis, prompts v2 and v3, quality flags, routing safety floor, LLM judge v2, v3 evaluation |
-| | | |
+| Gonzalo | GDominguez13 | Application integration and UI, reproducibility, monitoring and release QA (AI-assisted development) |
 | | | |
 | | | |
 
@@ -36,3 +36,7 @@
 | 2026-11-30 | Emilia | LLM judge v2: sees all case fields, uses the team's criteria, reports Cohen's kappa (with AI assistance) |
 | 2026-11-30 | Emilia | Live evaluation v3: 39/39 live replies, labelled blind: 36 PASS / 3 FAIL (v2: 24/15). An AI assistant showed the cases; Emilia decided every label; judge verdicts hidden until done |
 | 2026-11-30 | Emilia | Judge v2 vs the v3 labels: kappa -0.04, 0 of 3 FAILs caught, so human labels stay the reference |
+| 2026-11-30 | Gonzalo | Integrated and published AI-assisted application and monitoring UI improvements (PRs #7 and #8). |
+| 2026-11-30 | Gonzalo | Integrated and ran the comparative v2/v3 audit, drift stress study and operational reliability improvements (PR #10); verified the official normal/shifted drift demo. |
+| 2026-11-30 | Gonzalo | Integrated and ran the deterministic template comparator and financial sensitivity analysis (PR #11); preserved the historical v3 human labels. |
+| 2026-12-01 | Gonzalo | Integrated AI-assisted scoped bandit observability, 240,000-decision simulation, synthetic routing invariants and automated verification (PR #12); ran all 36 offline tests and release checks successfully. |
