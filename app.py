@@ -14,30 +14,38 @@ env.load_env()
 LOG_TARGET = logbook.start()
 TITLE = "ParcelPilot | Support workspace"
 CSS = """
-.gradio-container {max-width: 1280px !important; margin: auto !important;}
-#hero {background: linear-gradient(120deg,#102b46,#155e75); border-radius: 20px; padding: 28px 32px; color: white; margin-bottom: 12px;}
-#hero h1 {font-size: 34px; letter-spacing: -1.5px; margin: 3px 0; color:white;}
-#hero p {color:#cbdde8; margin: 6px 0; font-size:15px;}
-.eyebrow {font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:#99e5d7;}
-.hero-tag {display:inline-block; border:1px solid #6b9caf; padding:5px 10px; border-radius:30px; margin-top:12px; font-size:11px; color:#e4f4f6;}
-.panel {border:1px solid var(--border-color-primary); border-radius:16px; padding:20px; background:var(--background-fill-primary);}
-.section-head h2 {margin:0; font-size:20px; letter-spacing:-.4px;}
-.section-head p {font-size:13px; color:var(--body-text-color-subdued); margin:5px 0 12px;}
-#run-btn {min-height:48px; font-weight:650;}
+.gradio-container {max-width: 1280px !important; margin: auto !important; padding: 18px !important;}
+#hero {background:#14263c; border:1px solid #253b55; border-radius:14px; padding:18px 22px; color:white; margin-bottom:8px;}
+#hero .brand-row {display:flex; align-items:center; gap:14px; flex-wrap:wrap;}
+#hero .brand-mark {display:flex;align-items:center;justify-content:center; width:48px;height:48px;background:#fff;border-radius:11px;color:#14263c;font-weight:800;font-size:17px;letter-spacing:-.7px;flex-shrink:0;}
+#hero .brand-copy {flex:1;min-width:170px;}
+#hero h1 {font-size:26px; letter-spacing:-.8px; margin:0;line-height:1.15;color:white;}
+#hero p {color:#ced9e7; margin:4px 0 0; font-size:13px;}
+#hero .hero-tag {display:inline-flex;align-items:center;gap:7px; border:1px solid #647a95; padding:7px 10px; border-radius:6px; font-size:11px; color:#f1f5f9;font-weight:600;}
+#hero .hero-tag:before {content:"";width:7px;height:7px;border-radius:50%;background:#91d5b9;}
+.panel {border:1px solid var(--border-color-primary); border-radius:12px; padding:18px; background:var(--background-fill-primary);}
+.section-head h2 {margin:0; font-size:19px; letter-spacing:-.35px;}
+.section-head p {font-size:13px; color:var(--body-text-color-subdued); margin:4px 0 12px;}
+#run-btn {min-height:44px; font-weight:650;}
 #decision-card {min-height:84px;}
-.route {padding:16px; border-radius:12px; border:1px solid; margin:4px 0;}
-.route strong {display:block;font-size:19px;margin:3px 0;}
-.route p {margin:5px 0;font-size:13px;}
-.route.routine {background:#e8f6ef;color:#145537;border-color:#a9d8bd;}
-.route.review {background:#fff3d9;color:#754500;border-color:#e6c77e;}
-.route.rejected {background:#fce8e7;color:#8a2929;border-color:#efb3b0;}
+.route {padding:14px 16px; border-radius:9px; border:1px solid; border-left-width:4px; margin:4px 0;}
+.route small {font-size:10px;font-weight:700;letter-spacing:1px;}
+.route strong {display:block;font-size:20px;margin:4px 0;}
+.route p {margin:5px 0 0;font-size:13px;}
+.route.routine {background:#e8f6ef;color:#145537;border-color:#a9d8bd;border-left-color:#22734e;}
+.route.review {background:#fff3d9;color:#754500;border-color:#e6c77e;border-left-color:#b7791f;}
+.route.rejected {background:#fce8e7;color:#8a2929;border-color:#efb3b0;border-left-color:#a42e2e;}
 .route.empty {background:var(--background-fill-secondary);color:var(--body-text-color);border-color:var(--border-color-primary);}
-.kpis {display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:12px 0;}
-.kpi {border:1px solid var(--border-color-primary);padding:14px;border-radius:12px;background:var(--background-fill-primary);}
-.kpi small {display:block;color:var(--body-text-color-subdued);font-size:12px;}
-.kpi b {display:block;font-size:22px;margin-top:5px;}
-#footer {color:var(--body-text-color-subdued); font-size:12px; margin:12px 0;}
-@media(max-width:600px){#hero{padding:20px;}#hero h1{font-size:28px;}.panel{padding:12px;}}
+.kpis {display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:8px 0;}
+.kpi {border:1px solid var(--border-color-primary);padding:11px 12px;border-radius:9px;background:var(--background-fill-primary);min-width:0;}
+.kpi small {display:block;color:var(--body-text-color-subdued);font-size:11px;}
+.kpi b {display:block;font-size:19px;margin-top:4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.pipeline-strip {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0;}
+.pipeline-strip div {border:1px solid var(--border-color-primary);border-radius:8px;padding:8px;min-width:0;}
+.pipeline-strip b {font-size:11px;display:block;margin-bottom:3px;}
+.pipeline-strip small {font-size:11px;color:var(--body-text-color-subdued);display:block;}
+#footer {color:var(--body-text-color-subdued); font-size:12px; margin:10px 0;}
+@media(max-width:600px){.gradio-container{padding:10px!important;}#hero{padding:15px;}#hero h1{font-size:24px;}.panel{padding:12px;}.pipeline-strip{grid-template-columns:1fr;}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));}}
 """
 
 def serve(raw_input: str) -> dict:
@@ -66,7 +74,8 @@ def assess(raw_input: str):
         status += (f"\n\n**Adaptive style:** {policy['selected']} ({policy['strategy']}); "
                    f"current preference: {policy['greedy']}. "
                    f"Eligible ratings: {sum(c['rated'] for c in policy['counts'].values())}; "
-                   f"feedback source: {policy['source']}.")
+                   f"feedback source: {policy['source']}. "
+                   f"Exploration ε: {policy['epsilon']:.0%}; minimum live exposures per style: {policy.get('minimum_live',0)}.")
     flags = b.get("quality_flags", [])
     if flags:
         status += "\n\n**Automated quality warnings:** " + ", ".join(str(flag) for flag in flags) + ". Staff must investigate."
@@ -110,7 +119,8 @@ def run_form(issue,days,contacts,value,damaged,refund):
     else:
         decision = route_card("routine","Routine case","Check the suggested draft before sending it. No message has been sent.")
     risk = "Not applicable" if a["label"] == "out_of_scope" else f"{a['review_probability']:.0%}"
-    metrics = cards([("Review score (uncalibrated)",risk),("Latency",f"{record['latency_s']:.2f} s"),("Tokens",record["tokens"]),("Estimated cost",f"€{record['cost_eur']:.5f}")])
+    source_label = {"gemini_agent":"Live Gemini", "not_called":"Not called", "offline_demo":"Offline demo", "api_error_fallback":"Local fallback"}.get(mode,"Other mode")
+    metrics = cards([("Draft source",source_label),("Review score (uncalibrated)",risk),("Latency",f"{record['latency_s']:.2f} s"),("Tokens",record["tokens"]),("Estimated cost",f"€{record['cost_eur']:.5f}")])
     eligible = mode == "gemini_agent"
     feedback_text = "Rate the latest live draft after checking it." if eligible else "Feedback disabled for non-live replies."
     return decision,reply,metrics,raw,a,status,rid if eligible else "",feedback_text
@@ -161,7 +171,7 @@ def on_refresh():
 
 
 with gr.Blocks(title=TITLE) as demo:
-    gr.HTML('<div id="hero"><div class="eyebrow">Operations workspace / AI-assisted support</div><h1>ParcelPilot</h1><p>Assess parcel issues, draft policy-guided responses and keep people in control.</p><span class="hero-tag">COURSE PROTOTYPE · FICTIONAL DATA ONLY</span></div>')
+    gr.HTML('<div id="hero"><div class="brand-row"><div class="brand-mark" aria-hidden="true">PP</div><div class="brand-copy"><h1>ParcelPilot</h1><p>Support operations · Case assessment &amp; policy drafting</p></div><span class="hero-tag">Fictional data · Human approval</span></div></div>')
     if not os.environ.get("GEMINI_API_KEY") or os.environ.get("DEMO_MODE") == "1":
         gr.Markdown("**Offline demonstration:** Gemini is not enabled. Local fallback responses are not live AI results.")
     with gr.Tab("App"):
@@ -182,7 +192,7 @@ with gr.Blocks(title=TITLE) as demo:
                     damaged=gr.Checkbox(label="Item damaged")
                     refund=gr.Checkbox(label="Refund requested")
                 run_button=gr.Button("Assess case & draft reply",variant="primary",elem_id="run-btn")
-                gr.Markdown("**How it works:** logistic regression → routing label → Gemini policy lookup → suggested response.")
+                gr.HTML('<div class="pipeline-strip" aria-label="Processing workflow"><div><b>01 · Classify</b><small>ML + review rules</small></div><div><b>02 · Draft</b><small>Gemini + policy lookup</small></div><div><b>03 · Approve</b><small>Human decision</small></div></div>')
             with gr.Column(scale=7,min_width=320,elem_classes=["panel"]):
                 gr.Markdown("## 02 / Assessment\nReview the recommended handling decision and suggested wording.",elem_classes=["section-head"])
                 decision=gr.HTML(EMPTY,elem_id="decision-card")
@@ -235,11 +245,11 @@ with gr.Blocks(title=TITLE) as demo:
             drift_table=gr.Dataframe(label=f"PSI · last {monitor.WINDOW} requests",interactive=False)
         with gr.Accordion("Experimental prompt feedback / optional RL",open=False):
             bandit_table=gr.Dataframe(label="Observed feedback from live agent requests",interactive=False)
-            gr.Markdown("Reward scores use live replies from the current model, prompt and routing version only. The greedy preference is the highest smoothed score; 10% of enabled selections explore. Ratings may be biased and do not establish correctness.")
+            gr.Markdown("Reward scores use live replies from the current model, prompt and routing version only. The greedy preference is the highest smoothed score. The optional balanced pilot first explores least-exposed styles, then uses 10% epsilon-greedy exploration. Warm-up choices are not evidence of reward-driven adaptation. Ratings may be biased and do not establish correctness.")
         monitored=[dashboard,alert_box,summary_table,quality_plot,drift_table,bandit_table]
         refresh.click(on_refresh,None,monitored,api_name=False)
         monitoring_tab.select(on_refresh,None,monitored,api_name=False)
     gr.Markdown("ParcelPilot · Academic prototype · No customer identifiers · Human approval required",elem_id="footer")
 
 if __name__ == "__main__":
-    demo.launch(server_name="0.0.0.0",server_port=int(os.environ.get("PORT",7860)),theme=gr.themes.Soft(primary_hue="teal",neutral_hue="slate"),css=CSS)
+    demo.launch(server_name="0.0.0.0",server_port=int(os.environ.get("PORT",7860)),theme=gr.themes.Soft(primary_hue="blue",neutral_hue="slate"),css=CSS)

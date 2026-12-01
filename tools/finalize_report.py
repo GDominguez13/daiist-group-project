@@ -66,6 +66,10 @@ def main():
     bandit_path=ROOT/'eval/audit/bandit_v2_real_evidence.json';bandit=json.loads(bandit_path.read_text()) if bandit_path.exists() else None
     context=(a.feedback_context or input('Actual feedback session context (e.g. local team prototype test): ')) if bandit is not None else None
     text=build(source.read_text(),team,section,url,reuse,proof,bandit,context)
+    from release_report import polish
+    pilot_path=ROOT/"eval/audit/bandit_pilot_evidence.json"
+    pilot=json.loads(pilot_path.read_text()) if pilot_path.exists() else None
+    text=polish(text,proof,bandit,pilot)
     if input('Confirm the team has reviewed/approved the report, decisions and AI disclosure (type APPROVE): ').strip()!='APPROVE':raise SystemExit('Not approved. No changes written.')
     report.write_text(text,encoding='utf-8');print('Official REPORT.md updated from latest consolidation. Verify actual feedback evidence, remaining team contributions and release tag separately.')
 if __name__=='__main__':main()
