@@ -7,7 +7,6 @@ from pilot_policy import PILOT_VERSION, choose, warmup_target
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT/'eval'),str(ROOT/'tools')]
 from bandit_pilot_audit import audit
-from enable_final_polish import patch as patch_source, OLD_HERO, OLD_FLOW, OLD_METRICS, OLD_PILOT, OLD_MONITOR
 from release_report import require_deployment, adaptive_summary
 SCOPE={'component_a':'model+floor','component_b':'gemini/v3'}
 BASE=datetime(2026,1,1,tzinfo=timezone.utc)
@@ -59,9 +58,4 @@ class FinalPolish(unittest.TestCase):
             with self.assertRaises(ValueError):require_deployment(v)
     def test_pilot_report_disclaims_warmup(self):
         r,v=fixture();t=adaptive_summary(audit(r[:3],v));self.assertIn('not feedback-driven change',t);self.assertIn('not established',t)
-    def test_app_patch_anchors(self):
-        # Compile exact replaced fragments in representative surrounding structure.
-        app='CSS = """old"""\n'+ '\n'.join([OLD_HERO,OLD_FLOW,OLD_METRICS,OLD_PILOT,OLD_MONITOR,'primary_hue="teal"'])
-        result=patch_source('app.py',app);self.assertIn('Draft source',result);self.assertIn('balanced pilot',result);self.assertIn('primary_hue="blue"',result)
-        self.assertNotIn('linear-gradient',result)
 if __name__=='__main__':unittest.main()

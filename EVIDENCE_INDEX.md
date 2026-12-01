@@ -17,7 +17,7 @@
 
 ## Evidence hierarchy
 
-1. **Official report:** `REPORT.md` after team adoption; one authoritative interpretation. Older `REPORT_*` drafts and addenda are retained for provenance, not alternative final reports. `REPORT_LIVE_EVIDENCE.md` is the input to the guarded report finalizer. Do not edit historical draft hashes before adoption.
+1. **Official report:** `REPORT.md` after team adoption; one authoritative interpretation. Older `REPORT_*` drafts and addenda are kept in [`docs/archive/`](docs/archive/) for provenance, not as alternative final reports. `docs/archive/REPORT_LIVE_EVIDENCE.md` is the input to the guarded report finalizer. Do not edit historical draft hashes before adoption.
 2. **Saved human evaluation:** `eval/runs/v2/` and `eval/runs/v3/`; labels apply to those exact drafts. Top-level evaluation results retain earlier v1 evidence.
 3. **Controlled experiment:** `eval/controlled_runs/live-four-arm/` includes the 184 checkpoints, exact manifest, review worksheet and unblinding key. `eval/audit/live_four_arm/ai_review.csv` contains the separate AI assessor's ratings. The replay uses already generated templates and does not change deployed fallback behaviour.
 4. **Operations and feedback:** only aggregate public evidence under `eval/audit/`; raw application logs, database URLs, keys and private receipts stay out of Git.
@@ -32,4 +32,4 @@ uv run python tools/final_release_check.py --full
 uv run python tools/final_release_check.py --full --require-report
 ```
 
-The rehearsal replays saved evidence, performs offline HTTP and drift checks, and writes temporary outputs. It does not re-generate historical Gemini drafts, send feedback or establish new hosted availability. A separate live check is needed on the deployed final revision. Follow [Final release guide](FINAL_RELEASE.md) for the pilot, final report and fresh-clone sequence.
+The rehearsal replays saved evidence, performs offline HTTP and drift checks, and writes temporary outputs. It does not re-generate historical Gemini drafts, send feedback or establish new hosted availability. A separate live check is needed on the deployed final revision. Follow [Final release guide](docs/archive/FINAL_RELEASE.md) for the pilot, final report and fresh-clone sequence.

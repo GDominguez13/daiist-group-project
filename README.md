@@ -2,7 +2,7 @@
 
 ParcelPilot routes anonymous structured parcel-support cases using tabular logistic regression and a mandatory review floor, then drafts a response using a Gemini policy-lookup agent. Staff approve every draft; the prototype sends nothing and never authorizes refunds.
 
-**Start here:** [Setup](SETUP.md) · [Official report](REPORT.md) · [Evaluation evidence](eval/README.md) · [Release verification](RELEASE_CLOSURE.md) · [Final evidence map](EVIDENCE_INDEX.md) · [Public app](https://parcelpilot-daiist.onrender.com).
+**Start here:** [Setup](SETUP.md) · [Official report](REPORT.md) · [Evaluation evidence](eval/README.md) · [Release verification](REPORT.md#9-reproducibility-deployment-and-submission) · [Final evidence map](EVIDENCE_INDEX.md) · [Public app](https://parcelpilot-daiist.onrender.com).
 
 ```bash
 uv sync --frozen

@@ -50,3 +50,4 @@
 | 2026-11-29 | Alexia | Ran the original LLM judge on these labels: agreement 50% (11 of 22); it passes all 3 human FAILs and fails 8 human PASSes, which supports using human labels as the reference |
 | 2026-12-01 | Gonzalo | Integrated the final interface and balanced adaptive pilot (PR #17), verified all 88 tests and completed the strict release rehearsal with AI assistance. |
 | 2026-12-01 | Emilia | App tab shows why each case goes to a colleague; Monitoring counts the reasons (PR #19, with AI assistance) |
+| 2026-12-01 | Emilia | Moved old report drafts to docs/archive/ and removed one-off patch scripts (with AI assistance) |
