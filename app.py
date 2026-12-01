@@ -130,6 +130,8 @@ def on_refresh():
     fired = monitor.alerts(logs,reference) if not logs.empty else []
     if reference is None:
         alert = "### Reference unavailable\nGenerate and commit the reference features using the setup guide."
+        if fired:
+            alert += "\n\n**Other operational alerts**\n" + "\n".join(f"- {message}" for message in fired)
     elif fired:
         alert = "### Attention required\n" + "\n".join(f"- {message}" for message in fired)
     elif len(logs) < monitor.MIN_WINDOW:
@@ -215,7 +217,7 @@ with gr.Blocks(title=TITLE) as demo:
             with gr.Column(scale=2,elem_classes=["panel"]):
                 summary_table=gr.Dataframe(label="Operational summary",interactive=False)
         with gr.Group(elem_classes=["panel"]):
-            gr.Markdown("### Input distribution drift\nPopulation Stability Index (PSI) compares recent request features with the saved reference. An alert is a signal to investigate, not proof of model failure.")
+            gr.Markdown("### Input distribution drift\nPopulation Stability Index (PSI) compares recent request features with the saved reference. The policy column identifies legacy or calibrated thresholds and fallback. An alert is a signal to investigate, not proof of model failure.")
             drift_table=gr.Dataframe(label=f"PSI · last {monitor.WINDOW} requests",interactive=False)
         with gr.Accordion("Experimental prompt feedback / optional RL",open=False):
             bandit_table=gr.Dataframe(label="Observed feedback from live agent requests",interactive=False)

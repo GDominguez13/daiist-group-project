@@ -20,6 +20,8 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
+import fact_guard
+import provider_safety
 
 ISSUES = ("late_delivery", "damaged_item", "missing_parcel", "refund_request")
 FIELD_ORDER = ("issue", "days_late", "previous_contacts", "item_value_eur", "damaged", "refund_requested")
@@ -41,9 +43,13 @@ PROMPT_VARIANTS = {
 BANDIT_EPSILON = 0.10  # PROVISIONAL exploration policy; justify in REPORT.md.
 
 
+def active_prompt_version() -> str:
+    return fact_guard.CANDIDATE_PROMPT if fact_guard.enabled() else PROMPT_VERSION
+
+
 def bandit_scope() -> dict:
     return {"component_a": f"{MODEL_VERSION}+{ROUTING_VERSION}",
-            "component_b": f"{os.environ.get('GEMINI_MODEL', GEMINI_MODEL)}/{PROMPT_VERSION}"}
+            "component_b": f"{os.environ.get('GEMINI_MODEL', GEMINI_MODEL)}/{active_prompt_version()}"}
 
 
 def choose_prompt_decision() -> dict:
@@ -368,17 +374,17 @@ def _api_request(payload: dict) -> dict:
     attempts = max(1, int(os.environ.get("GEMINI_MAX_ATTEMPTS", "3")))
     for attempt in range(1, attempts + 1):
         try:
-            with urllib.request.urlopen(request, timeout=35) as response:
+            with urllib.request.urlopen(request, timeout=provider_safety.remaining_timeout(35)) as response:
                 return json.load(response)
         except urllib.error.HTTPError as exc:
             if exc.code in RETRYABLE_HTTP_CODES and attempt < attempts:
-                time.sleep(_backoff_seconds(attempt))
+                provider_safety.retry_wait(_backoff_seconds(attempt))
                 continue
             # Never expose the raw provider response: it might contain sensitive text.
             raise RuntimeError(f"Gemini API HTTP {exc.code}; check key, quota and model name") from None
         except (urllib.error.URLError, TimeoutError) as exc:
             if attempt < attempts:
-                time.sleep(_backoff_seconds(attempt))
+                provider_safety.retry_wait(_backoff_seconds(attempt))
                 continue
             raise RuntimeError("Gemini API connection timed out or is unavailable") from exc
     raise RuntimeError("Gemini API connection timed out or is unavailable")
@@ -393,19 +399,10 @@ def _backoff_seconds(attempt: int) -> float:
 
 
 def _extract(response: dict) -> tuple[dict, dict]:
-    candidates = response.get("candidates") or []
-    if not candidates:
-        raise RuntimeError("Gemini returned no response (possible safety block)")
-    content = candidates[0].get("content") or {}
-    return content, response.get("usageMetadata") or {}
-
+    return provider_safety.extract(response)
 
 def _usage(metadata: dict) -> tuple[int, int, int]:
-    prompt = int(metadata.get("promptTokenCount", 0))
-    completion = int(metadata.get("candidatesTokenCount", 0)) + int(metadata.get("thoughtsTokenCount", 0))
-    total = int(metadata.get("totalTokenCount", prompt + completion))
-    return prompt, completion, total
-
+    return provider_safety.usage(metadata)
 
 def _estimated_eur(input_tokens: int, output_tokens: int, model: str | None = None) -> float:
     """Paid *standard-tier* token cost estimate (not a real invoice).
@@ -467,12 +464,17 @@ def _generation_config(max_tokens: int, model: str | None = None) -> dict:
 
 
 def component_b(row: dict, a: dict, variant: str = "concise") -> dict:
+    """Account for observed provider responses even if the second call fails."""
+    return provider_safety.call(_component_b_impl, row, a, variant)
+
+
+def _component_b_impl(row: dict, a: dict, variant: str = "concise") -> dict:
     """Gemini function-calling agent: calls lookup_policy then drafts short reply."""
     if os.environ.get("DEMO_MODE") == "1" or not os.environ.get("GEMINI_API_KEY"):
         return _offline_reply(row, a, variant)
     started = time.perf_counter()
     reasons = _review_reasons(row, a)
-    facts = " ".join(_case_facts(row))
+    facts = " ".join(fact_guard.safe_facts(row) if fact_guard.enabled() else _case_facts(row))
     # The triage label stays in the input (it is component A's output and drives the reply),
     # but the prompt forbids repeating it to the customer. v3: the review reasons are NOT
     # sent to Gemini any more (v2 repeated them to the customer); they go to staff only.
@@ -503,6 +505,8 @@ def component_b(row: dict, a: dict, variant: str = "concise") -> dict:
         "numbers. Do not use vague phrases like 'official channels'. "
         + PROMPT_VARIANTS[variant]
     )
+    if fact_guard.enabled():
+        system += fact_guard.EXTRA_INSTRUCTIONS
     tool = {
         "functionDeclarations": [{
             "name": "lookup_policy",
@@ -522,6 +526,7 @@ def component_b(row: dict, a: dict, variant: str = "concise") -> dict:
         "toolConfig": {"functionCallingConfig": {"mode": "ANY", "allowedFunctionNames": ["lookup_policy"]}},
         "generationConfig": _generation_config(512),
     })
+    provider_safety.observe(first)
     first_content, first_usage = _extract(first)
     calls = [p["functionCall"] for p in first_content.get("parts", []) if "functionCall" in p]
     if len(calls) != 1 or calls[0].get("name") != "lookup_policy":
@@ -545,19 +550,22 @@ def component_b(row: dict, a: dict, variant: str = "concise") -> dict:
         }],
         "generationConfig": _generation_config(768),
     })
+    provider_safety.observe(second)
     second_content, second_usage = _extract(second)
-    reply = " ".join(p.get("text", "") for p in second_content.get("parts", [])).strip()
+    reply = " ".join(p.get("text", "") for p in second_content.get("parts", []) if not p.get("thought")).strip()
     if not reply:
         raise RuntimeError("Gemini produced an empty reply")
     if a["label"] == "review" and not re.search(r"(staff|human|person|review|team|agent|colleague)", reply, re.I):
         reply = reply + " A member of our support team will look at your case."
+    factual_flags = fact_guard.diagnostics(row, a["label"], reply) if fact_guard.enabled() else []
     input1, output1, total1 = _usage(first_usage)
     input2, output2, total2 = _usage(second_usage)
     return {
         "reply": _safe_reply(reply),
         "tools_used": ["lookup_policy"],
         "mode": "gemini_agent",
-        "quality_flags": _quality_flags(reply, a),
+        "quality_flags": sorted(set(_quality_flags(reply, a) + factual_flags)),
+        **({"fact_guard": fact_guard.VERSION, "factual_flags": factual_flags} if fact_guard.enabled() else {}),
         "review_reasons": reasons,  # for staff only; never sent to Gemini
         "prompt_variant": variant,
         "input_tokens": input1 + input2,
@@ -584,7 +592,7 @@ def run(raw_input: str) -> dict:
                     "damaged": 0.0, "refund_requested": 0.0, "review_probability": 1.0,
                     "out_of_scope": 1.0,
                 }, "outputs": {"component_a": a, "component_b": b},
-                "versions": dict(VERSIONS), "review": True, "tokens": 0, "cost_eur": 0.0}
+                "versions": bandit_scope(), "review": True, "tokens": 0, "cost_eur": 0.0}
 
     a = component_a(row)
     decision = choose_prompt_decision()
@@ -596,8 +604,7 @@ def run(raw_input: str) -> dict:
         b = _offline_reply(row, a, variant)
         b["mode"] = "api_error_fallback"
         b["reply"] = "[Gemini temporarily unavailable; staff review required.] " + b["reply"]
-        b["error_type"] = type(exc).__name__  # never record API key or provider response
-        b["error_message"] = str(exc)[:180]  # only locally constructed safe errors
+        b.update(provider_safety.failure_fields(exc, _estimated_eur))
     # A draft that trips a quality flag also goes to a colleague: on the v1 replies the flags
     # caught 13 of the 27 human FAILs with no false alarms.
     should_review = a["label"] == "review" or b["mode"] != "gemini_agent" or bool(b.get("quality_flags"))
@@ -616,7 +623,7 @@ def run(raw_input: str) -> dict:
         "input_summary": "; ".join(f"{key}={row[key]}" for key in FIELD_ORDER),
         "features": features,
         "outputs": {"component_a": a, "component_b": b},
-        "versions": {"component_a": f"{MODEL_VERSION}+{ROUTING_VERSION}", "component_b": f"{os.environ.get('GEMINI_MODEL', GEMINI_MODEL)}/{PROMPT_VERSION}",
+        "versions": {"component_a": f"{MODEL_VERSION}+{ROUTING_VERSION}", "component_b": f"{os.environ.get('GEMINI_MODEL', GEMINI_MODEL)}/{active_prompt_version()}",
                      "prompt_variant": variant, "bandit": decision["policy_version"]},
         **({"bandit_decision": decision} if decision["policy_version"] != "off" else {}),
         "review": bool(should_review),

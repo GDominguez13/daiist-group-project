@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from ops_health import extend_summary, extend_quality
+import joint_drift
 
 ROOT = Path(__file__).resolve().parent
 REFERENCE_FILE = ROOT / "monitoring" / "reference_features.csv"
@@ -56,17 +57,18 @@ def load_reference() -> pd.DataFrame | None:
 
 
 def drift(reference: pd.DataFrame, current: pd.DataFrame) -> pd.DataFrame:
+    multiplier, policy = joint_drift.lookup_multiplier(reference, current, floor=PSI_ALERT, noise_multiple=NOISE_MULTIPLE, bins=PSI_BINS)
     rows = []
     for col in reference.columns:
         if col not in current:
             continue
         value = psi(reference[col], current[col])
         n_ref, n_live = int(reference[col].notna().sum()), int(current[col].notna().sum())
-        threshold = max(PSI_ALERT, NOISE_MULTIPLE * psi_noise(n_ref, n_live))
+        threshold = multiplier * max(PSI_ALERT, NOISE_MULTIPLE * psi_noise(n_ref, n_live))
         rows.append({"feature": col, "psi": round(value, 3) if np.isfinite(value) else np.nan,
-                     "threshold": round(threshold, 3),
+                     "threshold": round(threshold, 3), "policy": policy,
                      "alert": bool(np.isfinite(value) and value > threshold)})
-    return pd.DataFrame(rows, columns=["feature", "psi", "threshold", "alert"])
+    return pd.DataFrame(rows, columns=["feature", "psi", "threshold", "alert", "policy"])
 
 
 def live_features(logs: pd.DataFrame) -> pd.DataFrame:
@@ -115,8 +117,8 @@ def alerts(logs: pd.DataFrame, reference: pd.DataFrame | None) -> list[str]:
         report = drift(reference, live_features(window))
         for row in report[report["alert"]].itertuples():
             fired.append(f"Input drift `{row.feature}`: PSI {row.psi} > {row.threshold} ({len(window)} requests).")
-        if float(window["review"].mean()) > REVIEW_RATE_ALERT:
-            fired.append(f"Staff-review rate {window['review'].mean():.0%} exceeds {REVIEW_RATE_ALERT:.0%}.")
+    if len(window) >= MIN_WINDOW and float(window["review"].mean()) > REVIEW_RATE_ALERT:
+        fired.append(f"Staff-review rate {window['review'].mean():.0%} exceeds {REVIEW_RATE_ALERT:.0%}.")
     rated = window["feedback"].dropna().astype(float)
     if len(rated) >= MIN_RATED and float((rated < 0).mean()) > THUMBS_DOWN_ALERT:
         fired.append(f"Negative feedback {((rated < 0).mean()):.0%} exceeds {THUMBS_DOWN_ALERT:.0%} on {len(rated)} rated cases.")

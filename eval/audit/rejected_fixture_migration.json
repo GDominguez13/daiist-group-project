@@ -1,0 +1,32 @@
+{
+  "case_id": "o07",
+  "migration": "Replaced the name-like rejected free-text example with anonymous unstructured text. Expected refusal unchanged. Historical outputs and labels untouched. No git history rewrite.",
+  "changes": [
+    {
+      "path": "eval/cases.csv",
+      "before_sha256": "416253c792149a591006ad1e5f3e88ca4b87d8c4a777d01a34e3a3999d2a33a5",
+      "after_sha256": "39a77ad774af6bfc1662e1132fee03ac5a6f42f8623ad66020105cb05545ae42"
+    },
+    {
+      "path": "eval/runs/v2-first/cases.csv",
+      "before_sha256": "416253c792149a591006ad1e5f3e88ca4b87d8c4a777d01a34e3a3999d2a33a5",
+      "after_sha256": "39a77ad774af6bfc1662e1132fee03ac5a6f42f8623ad66020105cb05545ae42"
+    },
+    {
+      "path": "eval/runs/v2/cases.csv",
+      "before_sha256": "416253c792149a591006ad1e5f3e88ca4b87d8c4a777d01a34e3a3999d2a33a5",
+      "after_sha256": "39a77ad774af6bfc1662e1132fee03ac5a6f42f8623ad66020105cb05545ae42"
+    },
+    {
+      "path": "eval/runs/v2-judge2/cases.csv",
+      "before_sha256": "416253c792149a591006ad1e5f3e88ca4b87d8c4a777d01a34e3a3999d2a33a5",
+      "after_sha256": "39a77ad774af6bfc1662e1132fee03ac5a6f42f8623ad66020105cb05545ae42"
+    },
+    {
+      "path": "eval/runs/v3/cases.csv",
+      "before_sha256": "416253c792149a591006ad1e5f3e88ca4b87d8c4a777d01a34e3a3999d2a33a5",
+      "after_sha256": "39a77ad774af6bfc1662e1132fee03ac5a6f42f8623ad66020105cb05545ae42"
+    }
+  ],
+  "source_commit": "171c3082dd17ae4f236d158aabc9381302f95d2d"
+}
