@@ -1,0 +1,11 @@
+case_id,participant,workflow,elapsed_seconds,final_route,expected_route,generation_mode,final_reply
+h08,A,manual,54.386,routine,routine,manual,"I understand your package is arriving late and this is the third time contacting us, sorry for that. You can follow it with the tracking link in your shipping confirmation email, and reply to this message if it hasn't arrived in the next 3 working days."
+n21,A,assisted,212.888,routine,routine,gemini_agent,"I am sorry to hear your product arrived damaged. You can keep it and its packaging, and in case you want, request a replacement or return from the order page in your account."
+n16,A,manual,49.79,routine,routine,manual,"I am sorry lo listen that your item is arriving late and you have already contacted us. You can follow it with the tracking link in your shipping confirmation email, and reply to this message if it hasn't arrived in the next 3 working days."
+n03,A,manual,139.357,routine,routine,manual,"You can start a return from the order page in your account. Once we receive and checked it, we'll decide on the refund according to our return policy"
+r02,A,assisted,105.594,review,review,gemini_agent,"Sorry about this. A colleague will look into your specific case and get back to you, so that you don't need to contact us in the meantime."
+h03,A,assisted,64.947,review,review,gemini_agent,"Sorry to hear that. A colleague will look into your case and get back to you, so you don't need to contact us in the meantime."
+r05,A,manual,77.406,review,review,manual,"Sorry for the wait. A colleague will look into your case and get back to you, so you don't need to contact us during the meantime."
+h02,A,manual,64.594,review,review,manual,"Sorry to hear that. A colleague will look into your case and get back to you, so you don't need to contact us again in the meantime."
+n01,A,assisted,100.043,routine,routine,gemini_agent,"Sorry for the wait, I understand that your parcel is 3 days late. You can follow it with the tracking link in your shipping confirmation email, and reply to this case if it hasn't arrived in the next 3 days."
+n09,A,assisted,72.758,routine,routine,gemini_agent,"Sorry your item arrived damaged. Please keep it and its packaging, and request a replacement or return from the order page in your account."

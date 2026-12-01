@@ -52,3 +52,6 @@
 | 2026-12-01 | Emilia | App tab shows why each case goes to a colleague; Monitoring counts the reasons (PR #19, with AI assistance) |
 | 2026-12-01 | Emilia | Moved old report drafts to docs/archive/ and removed one-off patch scripts (with AI assistance) |
 | 2026-12-01 | Emilia | Held-out test: reviewed 15 new AI-proposed cases and labelled all drafts blind, 13/15 PASS (with AI assistance) |
+| 2026-12-01 | Alejandra | Manual baseline timing trial, participant A (`eval/timing_trial.py`): 10 fictional cases, 5 manual (with a shared reply-template sheet) and 5 assisted with the live app; 10/10 correct routes. Assisted case n21 (212.9 s) is inflated because questions about the procedure were asked while the timer ran. An AI assistant explained the procedure and wrote the template sheet; it did not choose routes or write any reply |
+| 2026-12-01 | Emilia | Manual baseline timing trial, participant B: the same 10 cases with the workflows swapped (counterbalanced); 10/10 correct routes |
+| 2026-12-01 | Alejandra, Emilia | Paired result on 10 cases (`eval/audit/timing_paired.csv`): mean 77.0 s manual vs 88.7 s assisted (median 63.0 vs 70.8 s); assisted was faster in 4 of 10 cases; without n21, 82.2 vs 74.9 s. No time saving is shown on this small sample. Reply quality still needs a blind third reviewer (`eval/audit/timing_blind_review.csv`) |

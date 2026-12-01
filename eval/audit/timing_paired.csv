@@ -1,0 +1,11 @@
+case_id,manual_seconds,assisted_seconds,assisted_mode
+h08,54.386,28.745,gemini_agent
+n21,30.919,212.888,gemini_agent
+n16,49.79,40.448,gemini_agent
+n03,139.357,30.71,gemini_agent
+r02,79.087,105.594,gemini_agent
+h03,29.442,64.947,gemini_agent
+r05,77.406,162.261,gemini_agent
+h02,64.594,68.869,gemini_agent
+n01,183.959,100.043,gemini_agent
+n09,61.402,72.758,gemini_agent
