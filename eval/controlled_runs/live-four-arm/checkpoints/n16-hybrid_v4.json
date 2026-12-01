@@ -1,0 +1,23 @@
+{
+  "id": "n16",
+  "arm": "hybrid_v4",
+  "expected": "routine",
+  "route": "routine",
+  "mode": "gemini_agent",
+  "review": false,
+  "version": "gemini-3.5-flash-lite/gemini-tools-policy-v4-fact-guard",
+  "latency_s": 1.701598,
+  "observed_cost_eur": 0.0004491,
+  "observed_tokens": 1084,
+  "tool_lookup_used": 1,
+  "provider_metadata": {
+    "observed_provider_responses": 2,
+    "responses_with_usage": 2,
+    "usage_accounting": "observed_metadata_only; failed or missing responses may still incur costs"
+  },
+  "quality_flags": [],
+  "common_diagnostic_flags": [],
+  "draft": "I understand your parcel is currently 5 days past its expected delivery date, and I am sorry for the wait following your previous contact. You can follow your parcel using the tracking link in your shipping confirmation email, and simply reply to this message if it has not arrived within the next 3 working days.",
+  "eligible_for_human_review": true,
+  "manifest_sha256": "95f36eda9e90ad9e749ddc821a60de91e9adf8e0ed07fd1c29c3fdf9a2b284c2"
+}

@@ -1,0 +1,23 @@
+{
+  "id": "n22",
+  "arm": "hybrid_v4",
+  "expected": "routine",
+  "route": "routine",
+  "mode": "gemini_agent",
+  "review": false,
+  "version": "gemini-3.5-flash-lite/gemini-tools-policy-v4-fact-guard",
+  "latency_s": 1.292827,
+  "observed_cost_eur": 0.000417,
+  "observed_tokens": 1075,
+  "tool_lookup_used": 1,
+  "provider_metadata": {
+    "observed_provider_responses": 2,
+    "responses_with_usage": 2,
+    "usage_accounting": "observed_metadata_only; failed or missing responses may still incur costs"
+  },
+  "quality_flags": [],
+  "common_diagnostic_flags": [],
+  "draft": "Since you are requesting a refund for your 64.99 EUR item, please start a return from the order page in your account. Once the returned item is received and checked, the refund decision follows the return policy.",
+  "eligible_for_human_review": true,
+  "manifest_sha256": "95f36eda9e90ad9e749ddc821a60de91e9adf8e0ed07fd1c29c3fdf9a2b284c2"
+}

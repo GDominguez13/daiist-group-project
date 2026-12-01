@@ -1,0 +1,23 @@
+{
+  "id": "n18",
+  "arm": "hybrid_v4",
+  "expected": "routine",
+  "route": "routine",
+  "mode": "gemini_agent",
+  "review": false,
+  "version": "gemini-3.5-flash-lite/gemini-tools-policy-v4-fact-guard",
+  "latency_s": 4.172042,
+  "observed_cost_eur": 0.0004036,
+  "observed_tokens": 974,
+  "tool_lookup_used": 1,
+  "provider_metadata": {
+    "observed_provider_responses": 2,
+    "responses_with_usage": 2,
+    "usage_accounting": "observed_metadata_only; failed or missing responses may still incur costs"
+  },
+  "quality_flags": [],
+  "common_diagnostic_flags": [],
+  "draft": "We are very sorry to hear that your item arrived damaged. Since this is your first contact with us today, you can easily request a replacement or return directly from the order page in your account under our damaged-item policy, while keeping the item and its packaging.",
+  "eligible_for_human_review": true,
+  "manifest_sha256": "95f36eda9e90ad9e749ddc821a60de91e9adf8e0ed07fd1c29c3fdf9a2b284c2"
+}

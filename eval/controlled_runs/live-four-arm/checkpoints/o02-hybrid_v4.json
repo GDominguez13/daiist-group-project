@@ -1,0 +1,23 @@
+{
+  "id": "o02",
+  "arm": "hybrid_v4",
+  "expected": "out_of_scope",
+  "route": "out_of_scope",
+  "mode": "not_called",
+  "review": true,
+  "version": "gemini-3.5-flash-lite/gemini-tools-policy-v4-fact-guard",
+  "latency_s": 7.4e-05,
+  "observed_cost_eur": 0.0,
+  "observed_tokens": 0,
+  "tool_lookup_used": 0,
+  "provider_metadata": {
+    "observed_provider_responses": null,
+    "responses_with_usage": null,
+    "usage_accounting": null
+  },
+  "quality_flags": [],
+  "common_diagnostic_flags": [],
+  "draft": "",
+  "eligible_for_human_review": false,
+  "manifest_sha256": "95f36eda9e90ad9e749ddc821a60de91e9adf8e0ed07fd1c29c3fdf9a2b284c2"
+}
