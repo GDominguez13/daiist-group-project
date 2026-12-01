@@ -49,3 +49,4 @@
 | 2026-11-29 | Alexia | Live evaluation of that variant (39 live replies, €0.014, median 1.28 s) and labelled 22 replies PASS/FAIL: 19 PASS / 3 FAIL, all 7 review cases PASS. The first 7 were decided one by one while an AI assistant explained the criteria,then the other 15 were also decided with AI checking |
 | 2026-11-29 | Alexia | Ran the original LLM judge on these labels: agreement 50% (11 of 22); it passes all 3 human FAILs and fails 8 human PASSes, which supports using human labels as the reference |
 | 2026-12-01 | Gonzalo | Integrated the final interface and balanced adaptive pilot (PR #17), verified all 88 tests and completed the strict release rehearsal with AI assistance. |
+| 2026-12-01 | Emilia | App tab shows why each case goes to a colleague; Monitoring counts the reasons (PR #19, with AI assistance) |
