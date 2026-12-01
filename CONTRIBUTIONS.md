@@ -58,3 +58,4 @@
 | 2026-12-01 | Alejandra | REPORT.md: replaced the four-minute assumption with the measured timing trial in §1 and the summary, and recomputed the §7 money scenario with the measured times (about €353/month more with the app on the mean, roughly zero saving overall) (with AI assistance) |
 | 2026-12-01 | Alejandra | REPORT.md §2: explained why the classifier is named synthetic-logreg-v1-NOT-VALIDATED (with AI assistance) |
 | 2026-12-01 | Alejandra | Held-out second rater: labelled the 15 held-out drafts blind to Emilia's labels and the judge (12 PASS / 3 FAIL); inter-rater agreement 14/15, Cohen's kappa 0.76, only disagreement x14; added to REPORT §4.1b. An AI assistant showed the drafts one by one; every label was decided by Alejandra |
+| 2026-12-01 | Alejandra | REPORT.md §5: justified the PSI threshold (0.25 floor and 2x sampling-noise term) and why the legacy PSI policy stays deployed instead of the calibrated candidate (with AI assistance) |
