@@ -1,0 +1,19 @@
+{
+  "id": "r02",
+  "arm": "hybrid_template",
+  "expected": "review",
+  "route": "review",
+  "mode": "deterministic_template",
+  "review": true,
+  "version": "policy-template-v1",
+  "latency_s": 0.001675,
+  "observed_cost_eur": 0.0,
+  "observed_tokens": 0,
+  "tool_lookup_used": 0,
+  "provider_metadata": null,
+  "quality_flags": [],
+  "common_diagnostic_flags": [],
+  "draft": "We are sorry you have not received your parcel. Thank you for getting in touch again; we understand you have already contacted us 1 time. A member of our support team will look at your case. While you wait, you can check with neighbours or building reception and follow the tracking link; there is no need to contact us again about this case.",
+  "eligible_for_human_review": true,
+  "manifest_sha256": "95f36eda9e90ad9e749ddc821a60de91e9adf8e0ed07fd1c29c3fdf9a2b284c2"
+}

@@ -1,0 +1,23 @@
+{
+  "id": "n11",
+  "arm": "hybrid_v3",
+  "expected": "routine",
+  "route": "routine",
+  "mode": "gemini_agent",
+  "review": false,
+  "version": "gemini-3.5-flash-lite/gemini-tools-policy-v3",
+  "latency_s": 9.589736,
+  "observed_cost_eur": 0.0004157,
+  "observed_tokens": 865,
+  "tool_lookup_used": 1,
+  "provider_metadata": {
+    "observed_provider_responses": 2,
+    "responses_with_usage": 2,
+    "usage_accounting": "observed_metadata_only; failed or missing responses may still incur costs"
+  },
+  "quality_flags": [],
+  "common_diagnostic_flags": [],
+  "draft": "Since you have already reached out to us once before, I sincerely apologise for the continued delay as your parcel is now 3 days past its expected delivery date. You can easily follow the progress of your shipment using the tracking link found in your original shipping confirmation email, and simply reply to this message if the package still does not arrive within the next 3 working days.",
+  "eligible_for_human_review": true,
+  "manifest_sha256": "95f36eda9e90ad9e749ddc821a60de91e9adf8e0ed07fd1c29c3fdf9a2b284c2"
+}

@@ -1,0 +1,23 @@
+{
+  "id": "h07",
+  "arm": "hybrid_v4",
+  "expected": "review",
+  "route": "review",
+  "mode": "gemini_agent",
+  "review": true,
+  "version": "gemini-3.5-flash-lite/gemini-tools-policy-v4-fact-guard",
+  "latency_s": 8.943574,
+  "observed_cost_eur": 0.0005506,
+  "observed_tokens": 1328,
+  "tool_lookup_used": 1,
+  "provider_metadata": {
+    "observed_provider_responses": 2,
+    "responses_with_usage": 2,
+    "usage_accounting": "observed_metadata_only; failed or missing responses may still incur costs"
+  },
+  "quality_flags": [],
+  "common_diagnostic_flags": [],
+  "draft": "I can see that your parcel is currently 8 days past the expected delivery date and that this is your first contact with us about the issue. A member of our support team will look closely at your case. Meanwhile, you do not need to contact us again as we will reply directly to this message, and you can continue to follow the parcel using the tracking link in your shipping confirmation email.",
+  "eligible_for_human_review": true,
+  "manifest_sha256": "95f36eda9e90ad9e749ddc821a60de91e9adf8e0ed07fd1c29c3fdf9a2b284c2"
+}

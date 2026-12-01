@@ -1,0 +1,137 @@
+{
+  "manifest_sha256": "95f36eda9e90ad9e749ddc821a60de91e9adf8e0ed07fd1c29c3fdf9a2b284c2",
+  "assessment": "ChatGPT qualitative review, not human or calibrated judge; evaluator knew arms and prior failures.",
+  "complete_checkpoints": 184,
+  "reviewable_drafts": 137,
+  "nonempty_human_label_cells": 0,
+  "arms": {
+    "rules_template": {
+      "supported": 39,
+      "available": 39,
+      "ai_pass": 39,
+      "ai_fail_ids": [],
+      "ai_joint_correct_including_refusals": 46,
+      "supported_review": 12,
+      "fallbacks": 0,
+      "fallbacks_by_observed_response_count": {},
+      "fallback_observed_tokens": 0,
+      "fallback_observed_eur": 0,
+      "observed_cost_eur": 0.0,
+      "observed_tokens": 0,
+      "diagnostic_flag_ids": [],
+      "ai_fail_flagged": 0,
+      "monthly_scenario_eur": 2838.46,
+      "projected_reviews_per_300_supported": 92.31
+    },
+    "hybrid_template": {
+      "supported": 39,
+      "available": 39,
+      "ai_pass": 39,
+      "ai_fail_ids": [],
+      "ai_joint_correct_including_refusals": 45,
+      "supported_review": 13,
+      "fallbacks": 0,
+      "fallbacks_by_observed_response_count": {},
+      "fallback_observed_tokens": 0,
+      "fallback_observed_eur": 0,
+      "observed_cost_eur": 0.0,
+      "observed_tokens": 0,
+      "diagnostic_flag_ids": [],
+      "ai_fail_flagged": 0,
+      "monthly_scenario_eur": 3000.0,
+      "projected_reviews_per_300_supported": 100.0
+    },
+    "hybrid_v3": {
+      "supported": 39,
+      "available": 30,
+      "ai_pass": 28,
+      "ai_fail_ids": [
+        "n09",
+        "r01"
+      ],
+      "ai_joint_correct_including_refusals": 34,
+      "supported_review": 20,
+      "fallbacks": 9,
+      "fallbacks_by_observed_response_count": {
+        "0": 7,
+        "1": 2
+      },
+      "fallback_observed_tokens": 733,
+      "fallback_observed_eur": 0.0002692,
+      "observed_cost_eur": 0.0120136,
+      "observed_tokens": 27541,
+      "diagnostic_flag_ids": [],
+      "ai_fail_flagged": 0,
+      "monthly_scenario_eur": 4132.62,
+      "projected_reviews_per_300_supported": 153.85
+    },
+    "hybrid_v4": {
+      "supported": 39,
+      "available": 29,
+      "ai_pass": 26,
+      "ai_fail_ids": [
+        "n03",
+        "n07",
+        "n09"
+      ],
+      "ai_joint_correct_including_refusals": 32,
+      "supported_review": 21,
+      "fallbacks": 10,
+      "fallbacks_by_observed_response_count": {
+        "0": 5,
+        "1": 5
+      },
+      "fallback_observed_tokens": 2602,
+      "fallback_observed_eur": 0.0008807,
+      "observed_cost_eur": 0.0141035,
+      "observed_tokens": 35390,
+      "diagnostic_flag_ids": [
+        "n09"
+      ],
+      "ai_fail_flagged": 1,
+      "monthly_scenario_eur": 4294.48,
+      "projected_reviews_per_300_supported": 161.54
+    }
+  },
+  "paired_live": {
+    "live_live": 26,
+    "failed_failed": 6,
+    "failed_live": 3,
+    "live_failed": 4
+  },
+  "fallback_replay": {
+    "hybrid_v3": {
+      "available": 39,
+      "substitutions": 9,
+      "ai_pass": 37,
+      "review_unchanged": 20,
+      "ai_joint_correct_including_refusals": 43,
+      "no_new_provider_calls": true
+    },
+    "hybrid_v4": {
+      "available": 39,
+      "substitutions": 10,
+      "ai_pass": 36,
+      "review_unchanged": 21,
+      "ai_joint_correct_including_refusals": 42,
+      "no_new_provider_calls": true
+    }
+  },
+  "limitations": [
+    "Same curated development cases, no independent holdout.",
+    "AI labels are not human labels and do not validate the LLM judge.",
+    "Provider metadata records observed responses, not root cause or billed usage.",
+    "Contingency substitutes already generated template text; not a new live run, and all existing staff review decisions remain unchanged.",
+    "Scenario costs assume 6000 supported cases/month, 18 EUR/h, 30 s routine approval, 4 min review. No human timing measured."
+  ],
+  "paired_ai_ratings": {
+    "n": 26,
+    "counts": {
+      "PASS_PASS": 23,
+      "PASS_FAIL": 1,
+      "FAIL_FAIL": 1,
+      "FAIL_PASS": 1
+    }
+  },
+  "identical_template_pairs": 38
+}

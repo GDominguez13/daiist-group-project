@@ -1,0 +1,23 @@
+{
+  "id": "n07",
+  "arm": "hybrid_v4",
+  "expected": "routine",
+  "route": "routine",
+  "mode": "gemini_agent",
+  "review": false,
+  "version": "gemini-3.5-flash-lite/gemini-tools-policy-v4-fact-guard",
+  "latency_s": 3.857889,
+  "observed_cost_eur": 0.0004338,
+  "observed_tokens": 1130,
+  "tool_lookup_used": 1,
+  "provider_metadata": {
+    "observed_provider_responses": 2,
+    "responses_with_usage": 2,
+    "usage_accounting": "observed_metadata_only; failed or missing responses may still incur costs"
+  },
+  "quality_flags": [],
+  "common_diagnostic_flags": [],
+  "draft": "I understand you are requesting a refund for your order, which is currently showing a two-day delay past the expected delivery date. Since it remains unclear whether your parcel has arrived, please check your tracking information for the latest delivery updates.",
+  "eligible_for_human_review": true,
+  "manifest_sha256": "95f36eda9e90ad9e749ddc821a60de91e9adf8e0ed07fd1c29c3fdf9a2b284c2"
+}
