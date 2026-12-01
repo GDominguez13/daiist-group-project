@@ -1,0 +1,240 @@
+{
+  "routing": {
+    "disagreement": {
+      "selected": 12,
+      "rated": 12,
+      "human_review": {
+        "count": 0,
+        "n": 12,
+        "rate": 0.0,
+        "wilson_95": [
+          0,
+          0.2424940095530979
+        ]
+      }
+    },
+    "agreement": {
+      "selected": 12,
+      "rated": 12,
+      "human_review": {
+        "count": 0,
+        "n": 12,
+        "rate": 0.0,
+        "wilson_95": [
+          0,
+          0.2424940095530979
+        ]
+      }
+    },
+    "rules_route": {
+      "correct": {
+        "count": 24,
+        "n": 24,
+        "rate": 1.0,
+        "wilson_95": [
+          0.862023793448672,
+          0.9999999999999999
+        ]
+      },
+      "missed_human_reviews": 0,
+      "unnecessary_reviews": 0
+    },
+    "hybrid_route": {
+      "correct": {
+        "count": 12,
+        "n": 24,
+        "rate": 0.5,
+        "wilson_95": [
+          0.3142742569328851,
+          0.6857257430671149
+        ]
+      },
+      "missed_human_reviews": 0,
+      "unnecessary_reviews": 12
+    },
+    "limitations": "Disagreement-enriched AI-designed fictional sample; not a population accuracy estimate. Team judgments are not real business outcome labels."
+  },
+  "draft_comparison": {
+    "rules_template": {
+      "selected": 12,
+      "approved": {
+        "count": 10,
+        "n": 12,
+        "rate": 0.8333333333333334,
+        "wilson_95": [
+          0.5519691353881888,
+          0.9530348582430792
+        ]
+      },
+      "joint_correct": {
+        "count": 10,
+        "n": 12,
+        "rate": 0.8333333333333334,
+        "wilson_95": [
+          0.5519691353881888,
+          0.9530348582430792
+        ]
+      }
+    },
+    "hybrid_v3": {
+      "selected": 12,
+      "approved": {
+        "count": 8,
+        "n": 12,
+        "rate": 0.6666666666666666,
+        "wilson_95": [
+          0.3906220869404939,
+          0.86187990987514
+        ]
+      },
+      "joint_correct": {
+        "count": 8,
+        "n": 12,
+        "rate": 0.6666666666666666,
+        "wilson_95": [
+          0.3906220869404939,
+          0.86187990987514
+        ]
+      }
+    },
+    "matched": {
+      "rated_pairs": 12,
+      "gemini_only_pass": 1,
+      "template_only_pass": 3,
+      "both_pass": 7,
+      "both_fail": 1
+    },
+    "limitations": "Conditional on successful live generation, existing development cases; fallback frequency remains separate. Ratings are team judgments."
+  },
+  "guard": {
+    "v3": {
+      "human_fail_detected": {
+        "count": 3,
+        "n": 3,
+        "rate": 1.0,
+        "wilson_95": [
+          0.43850296436068037,
+          1
+        ]
+      },
+      "human_pass_flagged": {
+        "count": 0,
+        "n": 36,
+        "rate": 0.0,
+        "wilson_95": [
+          0,
+          0.09641862996887933
+        ]
+      },
+      "additional_reviews": 2,
+      "saved_judge_agreement": {
+        "count": 35,
+        "n": 39,
+        "rate": 0.8974358974358975,
+        "wilson_95": [
+          0.7642114540654643,
+          0.9593866868357126
+        ]
+      },
+      "judge_plus_guard_agreement": {
+        "count": 38,
+        "n": 39,
+        "rate": 0.9743589743589743,
+        "wilson_95": [
+          0.8681900970295746,
+          0.9954592969492493
+        ]
+      },
+      "judge_plus_guard_human_fail_detected": {
+        "count": 3,
+        "n": 3,
+        "rate": 1.0,
+        "wilson_95": [
+          0.43850296436068037,
+          1
+        ]
+      }
+    },
+    "holdout-v3": {
+      "human_fail_detected": {
+        "count": 2,
+        "n": 2,
+        "rate": 1.0,
+        "wilson_95": [
+          0.3423802239546494,
+          1
+        ]
+      },
+      "human_pass_flagged": {
+        "count": 0,
+        "n": 13,
+        "rate": 0.0,
+        "wilson_95": [
+          0,
+          0.22809537513180025
+        ]
+      },
+      "additional_reviews": 2,
+      "saved_judge_agreement": {
+        "count": 14,
+        "n": 15,
+        "rate": 0.9333333333333333,
+        "wilson_95": [
+          0.7018346989112435,
+          0.9881331046384677
+        ]
+      },
+      "judge_plus_guard_agreement": {
+        "count": 15,
+        "n": 15,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7961166964035129,
+          1
+        ]
+      },
+      "judge_plus_guard_human_fail_detected": {
+        "count": 2,
+        "n": 2,
+        "rate": 1.0,
+        "wilson_95": [
+          0.3423802239546494,
+          1
+        ]
+      }
+    },
+    "holdout_label_sensitivity": {
+      "official_labels": {
+        "count": 13,
+        "n": 15,
+        "rate": 0.8666666666666667,
+        "wilson_95": [
+          0.6211801694601944,
+          0.9626387412357151
+        ]
+      },
+      "stricter_initial_reading_scenario": {
+        "count": 8,
+        "n": 15,
+        "rate": 0.5333333333333333,
+        "wilson_95": [
+          0.3011697987531101,
+          0.751904647673791
+        ]
+      },
+      "disputed_ids": [
+        "x10",
+        "x11",
+        "x12",
+        "x13",
+        "x15"
+      ],
+      "interpretation": "Sensitivity scenario only; original human labels preserved. Not a new adjudication."
+    },
+    "limitations": [
+      "Retrospective saved-output replay, not a new live prompt evaluation.",
+      "Guard was developed on known v3 failures; holdout is small.",
+      "A flag is a request for staff inspection, not proof of factual error."
+    ]
+  }
+}

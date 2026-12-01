@@ -1,0 +1,314 @@
+{
+  "training_count": 60,
+  "training_review_count": 18,
+  "training_source": "AI-designed fictional inputs independently labelled by humans; no real customer outcomes.",
+  "test_sets": {
+    "diagnostic": {
+      "rules": {
+        "accuracy": {
+          "count": 24,
+          "n": 24,
+          "rate": 1.0,
+          "wilson_95": [
+            0.862023793448672,
+            0.9999999999999999
+          ]
+        },
+        "review_recall": {
+          "count": 0,
+          "n": 0,
+          "rate": null,
+          "wilson_95": null
+        },
+        "unnecessary_reviews": 0
+      },
+      "synthetic_ml": {
+        "accuracy": {
+          "count": 12,
+          "n": 24,
+          "rate": 0.5,
+          "wilson_95": [
+            0.3142742569328851,
+            0.6857257430671149
+          ]
+        },
+        "review_recall": {
+          "count": 0,
+          "n": 0,
+          "rate": null,
+          "wilson_95": null
+        },
+        "unnecessary_reviews": 12
+      },
+      "synthetic_hybrid": {
+        "accuracy": {
+          "count": 12,
+          "n": 24,
+          "rate": 0.5,
+          "wilson_95": [
+            0.3142742569328851,
+            0.6857257430671149
+          ]
+        },
+        "review_recall": {
+          "count": 0,
+          "n": 0,
+          "rate": null,
+          "wilson_95": null
+        },
+        "unnecessary_reviews": 12
+      },
+      "human_labelled_ml": {
+        "accuracy": {
+          "count": 24,
+          "n": 24,
+          "rate": 1.0,
+          "wilson_95": [
+            0.862023793448672,
+            0.9999999999999999
+          ]
+        },
+        "review_recall": {
+          "count": 0,
+          "n": 0,
+          "rate": null,
+          "wilson_95": null
+        },
+        "unnecessary_reviews": 0
+      },
+      "human_labelled_hybrid": {
+        "accuracy": {
+          "count": 24,
+          "n": 24,
+          "rate": 1.0,
+          "wilson_95": [
+            0.862023793448672,
+            0.9999999999999999
+          ]
+        },
+        "review_recall": {
+          "count": 0,
+          "n": 0,
+          "rate": null,
+          "wilson_95": null
+        },
+        "unnecessary_reviews": 0
+      }
+    },
+    "development": {
+      "rules": {
+        "accuracy": {
+          "count": 39,
+          "n": 39,
+          "rate": 1.0,
+          "wilson_95": [
+            0.9103331450047065,
+            1
+          ]
+        },
+        "review_recall": {
+          "count": 12,
+          "n": 12,
+          "rate": 1.0,
+          "wilson_95": [
+            0.7575059904469021,
+            1
+          ]
+        },
+        "unnecessary_reviews": 0
+      },
+      "synthetic_ml": {
+        "accuracy": {
+          "count": 33,
+          "n": 39,
+          "rate": 0.8461538461538461,
+          "wilson_95": [
+            0.7027053621962731,
+            0.927525276653139
+          ]
+        },
+        "review_recall": {
+          "count": 7,
+          "n": 12,
+          "rate": 0.5833333333333334,
+          "wilson_95": [
+            0.31951131084242423,
+            0.8067396875653928
+          ]
+        },
+        "unnecessary_reviews": 1
+      },
+      "synthetic_hybrid": {
+        "accuracy": {
+          "count": 38,
+          "n": 39,
+          "rate": 0.9743589743589743,
+          "wilson_95": [
+            0.8681900970295746,
+            0.9954592969492493
+          ]
+        },
+        "review_recall": {
+          "count": 12,
+          "n": 12,
+          "rate": 1.0,
+          "wilson_95": [
+            0.7575059904469021,
+            1
+          ]
+        },
+        "unnecessary_reviews": 1
+      },
+      "human_labelled_ml": {
+        "accuracy": {
+          "count": 31,
+          "n": 39,
+          "rate": 0.7948717948717948,
+          "wilson_95": [
+            0.6446603185551558,
+            0.8922028182424915
+          ]
+        },
+        "review_recall": {
+          "count": 4,
+          "n": 12,
+          "rate": 0.3333333333333333,
+          "wilson_95": [
+            0.13812009012485987,
+            0.6093779130595061
+          ]
+        },
+        "unnecessary_reviews": 0
+      },
+      "human_labelled_hybrid": {
+        "accuracy": {
+          "count": 39,
+          "n": 39,
+          "rate": 1.0,
+          "wilson_95": [
+            0.9103331450047065,
+            1
+          ]
+        },
+        "review_recall": {
+          "count": 12,
+          "n": 12,
+          "rate": 1.0,
+          "wilson_95": [
+            0.7575059904469021,
+            1
+          ]
+        },
+        "unnecessary_reviews": 0
+      }
+    },
+    "holdout": {
+      "rules": {
+        "accuracy": {
+          "count": 15,
+          "n": 15,
+          "rate": 1.0,
+          "wilson_95": [
+            0.7961166964035129,
+            1
+          ]
+        },
+        "review_recall": {
+          "count": 6,
+          "n": 6,
+          "rate": 1.0,
+          "wilson_95": [
+            0.6096657083436265,
+            1
+          ]
+        },
+        "unnecessary_reviews": 0
+      },
+      "synthetic_ml": {
+        "accuracy": {
+          "count": 9,
+          "n": 15,
+          "rate": 0.6,
+          "wilson_95": [
+            0.35746829954344506,
+            0.8017550397372577
+          ]
+        },
+        "review_recall": {
+          "count": 0,
+          "n": 6,
+          "rate": 0.0,
+          "wilson_95": [
+            0,
+            0.39033429165637346
+          ]
+        },
+        "unnecessary_reviews": 0
+      },
+      "synthetic_hybrid": {
+        "accuracy": {
+          "count": 15,
+          "n": 15,
+          "rate": 1.0,
+          "wilson_95": [
+            0.7961166964035129,
+            1
+          ]
+        },
+        "review_recall": {
+          "count": 6,
+          "n": 6,
+          "rate": 1.0,
+          "wilson_95": [
+            0.6096657083436265,
+            1
+          ]
+        },
+        "unnecessary_reviews": 0
+      },
+      "human_labelled_ml": {
+        "accuracy": {
+          "count": 10,
+          "n": 15,
+          "rate": 0.6666666666666666,
+          "wilson_95": [
+            0.4171354755711991,
+            0.8482367565633053
+          ]
+        },
+        "review_recall": {
+          "count": 1,
+          "n": 6,
+          "rate": 0.16666666666666666,
+          "wilson_95": [
+            0.030053369411815023,
+            0.5635028250257673
+          ]
+        },
+        "unnecessary_reviews": 0
+      },
+      "human_labelled_hybrid": {
+        "accuracy": {
+          "count": 15,
+          "n": 15,
+          "rate": 1.0,
+          "wilson_95": [
+            0.7961166964035129,
+            1
+          ]
+        },
+        "review_recall": {
+          "count": 6,
+          "n": 6,
+          "rate": 1.0,
+          "wilson_95": [
+            0.6096657083436265,
+            1
+          ]
+        },
+        "unnecessary_reviews": 0
+      }
+    }
+  },
+  "limitations": "Small, selectively sampled diagnostic test; development and holdout expectations remain policy-aligned. No calibration or production generalization claims. Do not copy candidate into data/train.csv before independent validation and full re-evaluation."
+}

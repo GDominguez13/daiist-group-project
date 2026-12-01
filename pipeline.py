@@ -43,8 +43,19 @@ PROMPT_VARIANTS = {
 BANDIT_EPSILON = 0.10  # PROVISIONAL exploration policy; justify in REPORT.md.
 
 
+def post_draft_guard_enabled() -> bool:
+    """Independent opt-in factual verification; preserves the v3 prompt."""
+    return os.environ.get("ENABLE_POST_DRAFT_GUARD", "0") == "1"
+
+
 def active_prompt_version() -> str:
-    return fact_guard.CANDIDATE_PROMPT if fact_guard.enabled() else PROMPT_VERSION
+    if fact_guard.enabled():
+        return fact_guard.CANDIDATE_PROMPT
+    if post_draft_guard_enabled():
+        # Component-B version includes the safeguard so feedback never mixes
+        # this candidate with the historical unguarded v3 configuration.
+        return PROMPT_VERSION + "+" + fact_guard.VERSION
+    return PROMPT_VERSION
 
 
 def bandit_scope() -> dict:
@@ -558,7 +569,8 @@ def _component_b_impl(row: dict, a: dict, variant: str = "concise") -> dict:
         raise RuntimeError("Gemini produced an empty reply")
     if a["label"] == "review" and not re.search(r"(staff|human|person|review|team|agent|colleague)", reply, re.I):
         reply = reply + " A member of our support team will look at your case."
-    factual_flags = fact_guard.diagnostics(row, a["label"], reply) if fact_guard.enabled() else []
+    guard_active = fact_guard.enabled() or post_draft_guard_enabled()
+    factual_flags = fact_guard.diagnostics(row, a["label"], reply) if guard_active else []
     input1, output1, total1 = _usage(first_usage)
     input2, output2, total2 = _usage(second_usage)
     return {
@@ -566,7 +578,8 @@ def _component_b_impl(row: dict, a: dict, variant: str = "concise") -> dict:
         "tools_used": ["lookup_policy"],
         "mode": "gemini_agent",
         "quality_flags": sorted(set(_quality_flags(reply, a) + factual_flags)),
-        **({"fact_guard": fact_guard.VERSION, "factual_flags": factual_flags} if fact_guard.enabled() else {}),
+        **({"fact_guard": fact_guard.VERSION, "factual_flags": factual_flags,
+            "fact_guard_mode": "prompt_and_postcheck" if fact_guard.enabled() else "postcheck_only"} if guard_active else {}),
         "review_reasons": reasons,  # for staff only; never sent to Gemini
         "prompt_variant": variant,
         "input_tokens": input1 + input2,

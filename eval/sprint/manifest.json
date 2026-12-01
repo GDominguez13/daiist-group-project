@@ -1,0 +1,157 @@
+{
+  "routing": {
+    "pool_counts": {
+      "disagreement": 57,
+      "agreement": 215
+    },
+    "selected_per_stratum": 12,
+    "model": {
+      "component_a": "synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1",
+      "component_b": "gemini-3.5-flash-lite/gemini-tools-policy-v3"
+    }
+  },
+  "draft": {
+    "available_live_pairs": 30,
+    "selected_pairs": 12,
+    "scope": "saved development cases; conditional on available Gemini drafts"
+  },
+  "guard": {
+    "v3": {
+      "human_fail_detected": {
+        "count": 3,
+        "n": 3,
+        "rate": 1.0,
+        "wilson_95": [
+          0.43850296436068037,
+          1
+        ]
+      },
+      "human_pass_flagged": {
+        "count": 0,
+        "n": 36,
+        "rate": 0.0,
+        "wilson_95": [
+          0,
+          0.09641862996887933
+        ]
+      },
+      "additional_reviews": 2,
+      "saved_judge_agreement": {
+        "count": 35,
+        "n": 39,
+        "rate": 0.8974358974358975,
+        "wilson_95": [
+          0.7642114540654643,
+          0.9593866868357126
+        ]
+      },
+      "judge_plus_guard_agreement": {
+        "count": 38,
+        "n": 39,
+        "rate": 0.9743589743589743,
+        "wilson_95": [
+          0.8681900970295746,
+          0.9954592969492493
+        ]
+      },
+      "judge_plus_guard_human_fail_detected": {
+        "count": 3,
+        "n": 3,
+        "rate": 1.0,
+        "wilson_95": [
+          0.43850296436068037,
+          1
+        ]
+      }
+    },
+    "holdout-v3": {
+      "human_fail_detected": {
+        "count": 2,
+        "n": 2,
+        "rate": 1.0,
+        "wilson_95": [
+          0.3423802239546494,
+          1
+        ]
+      },
+      "human_pass_flagged": {
+        "count": 0,
+        "n": 13,
+        "rate": 0.0,
+        "wilson_95": [
+          0,
+          0.22809537513180025
+        ]
+      },
+      "additional_reviews": 2,
+      "saved_judge_agreement": {
+        "count": 14,
+        "n": 15,
+        "rate": 0.9333333333333333,
+        "wilson_95": [
+          0.7018346989112435,
+          0.9881331046384677
+        ]
+      },
+      "judge_plus_guard_agreement": {
+        "count": 15,
+        "n": 15,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7961166964035129,
+          1
+        ]
+      },
+      "judge_plus_guard_human_fail_detected": {
+        "count": 2,
+        "n": 2,
+        "rate": 1.0,
+        "wilson_95": [
+          0.3423802239546494,
+          1
+        ]
+      }
+    },
+    "holdout_label_sensitivity": {
+      "official_labels": {
+        "count": 13,
+        "n": 15,
+        "rate": 0.8666666666666667,
+        "wilson_95": [
+          0.6211801694601944,
+          0.9626387412357151
+        ]
+      },
+      "stricter_initial_reading_scenario": {
+        "count": 8,
+        "n": 15,
+        "rate": 0.5333333333333333,
+        "wilson_95": [
+          0.3011697987531101,
+          0.751904647673791
+        ]
+      },
+      "disputed_ids": [
+        "x10",
+        "x11",
+        "x12",
+        "x13",
+        "x15"
+      ],
+      "interpretation": "Sensitivity scenario only; original human labels preserved. Not a new adjudication."
+    },
+    "limitations": [
+      "Retrospective saved-output replay, not a new live prompt evaluation.",
+      "Guard was developed on known v3 failures; holdout is small.",
+      "A flag is a request for staff inspection, not proof of factual error."
+    ]
+  },
+  "seed": 20261201,
+  "limitations": "AI-designed experiments; team independently supplies all labels; no training on sprint cases.",
+  "frozen_sha256": {
+    "routing_blank.csv": "ea4463c2e73253f483149454e0b23127d535b5c2449e34b1adc31abc9819107b",
+    "routing_key.csv": "48abc5bed3ab00248590bfd5f2d117291948eaf29e2104b26c02180449ad38f2",
+    "draft_key.csv": "8dfc7357418e372560b98288699b6e5efc8dad4a33d9b5f0c9fc5c82d45bec81",
+    "draft_blank.csv": "05a1eba07689db6a79de396f0ee8411bf8ac38a79701309ea930d162262a34b3"
+  }
+}
