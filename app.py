@@ -38,6 +38,11 @@ CSS = """
 .route.review {background:#fff3d9;color:#754500;border-color:#e6c77e;border-left-color:#b7791f;}
 .route.rejected {background:#fce8e7;color:#8a2929;border-color:#efb3b0;border-left-color:#a42e2e;}
 .route.empty {background:var(--background-fill-secondary);color:var(--body-text-color);border-color:var(--border-color-primary);}
+.route small,.route strong,.route p,.route div,.route b,.route ul,.route li {color:inherit !important;}
+.dark .route.routine {background:#0f2a1e;color:#bfeed4;border-color:#2c5e45;border-left-color:#4cc38a;}
+.dark .route.review {background:#2e2209;color:#f6dc9c;border-color:#6e5316;border-left-color:#e0a82e;}
+.dark .route.rejected {background:#331314;color:#f6c0bc;border-color:#723033;border-left-color:#e06060;}
+.dark .route .why {border-top-color:rgba(255,255,255,.16);}
 .kpis {display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:8px 0;}
 .kpi {border:1px solid var(--border-color-primary);padding:11px 12px;border-radius:9px;background:var(--background-fill-primary);min-width:0;}
 .kpi small {display:block;color:var(--body-text-color-subdued);font-size:11px;}
