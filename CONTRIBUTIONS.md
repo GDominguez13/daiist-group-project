@@ -10,7 +10,8 @@
 | Emilia | emiliagranjam | Draft failure analysis, prompts v2 and v3, quality flags, routing safety floor, LLM judge v2, v3 evaluation |
 | Gonzalo | GDominguez13 | Application integration and UI, reproducibility, monitoring and release QA (AI-assisted development) |
 | Alexia | alexiachm | Independent prompt v3 variant (PR #6), its live evaluation, 22 human labels and judge comparison, part of report |
-| | | |
+| Adolfo | adolfogutierrezd | TBF |
+| Shamil | shamilmukh | TBF |
 
 ## Log
 
@@ -47,3 +48,4 @@
 | 2026-11-29 | Alexia | Wrote an independent prompt v3 in pipeline.py (PR #6): the model gets no internal review reason and a customer next step instead; reasons kept for staff. Added 3 quality flags and 2 unit tests (with AI assistance) |
 | 2026-11-29 | Alexia | Live evaluation of that variant (39 live replies, €0.014, median 1.28 s) and labelled 22 replies PASS/FAIL: 19 PASS / 3 FAIL, all 7 review cases PASS. The first 7 were decided one by one while an AI assistant explained the criteria,then the other 15 were also decided with AI checking |
 | 2026-11-29 | Alexia | Ran the original LLM judge on these labels: agreement 50% (11 of 22); it passes all 3 human FAILs and fails 8 human PASSes, which supports using human labels as the reference |
+| 2026-12-01 | Gonzalo | Integrated the final interface and balanced adaptive pilot (PR #17), verified all 88 tests and completed the strict release rehearsal with AI assistance. |

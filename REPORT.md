@@ -1,230 +1,219 @@
-# ParcelPilot — Team Report
+# ParcelPilot — Final project report
 
-- **Team:** `[Blackboard team name]`
-- **Section:** `[section]`
-- **App URL:** `[https://….onrender.com — check it loads before submitting]`
-- **Final commit:** `[git SHA on main]`
+- **Team:** 1
+- **Section:** A
+- **App URL**: https://parcelpilot-daiist.onrender.com
+- **Audited implementation:** `aa7d3028905126fd6163c3d9c0bca4f35e59a846`
+- **Submission revision:** `final`
 
-> Items marked **[Team to confirm]** are business choices or assumptions the team must accept or change before submission. Every number in sections 4–7 comes from the files named next to it.
+> Review draft for the team. Confirm the metadata, code reuse, contributions, business assumptions, decisions and AI disclosure before adopting as `REPORT.md`. The latest hosted smoke test must be recorded separately; the previously verified deployment predates PR #17.
 
-## 1. Business case, baseline and value
+## Executive summary
 
-**Process.** A parcel-support agent receives a customer case about an order: late delivery, damaged item, missing parcel or refund request. For each case the agent decides whether it can get a standard reply or needs a colleague to look into it, and then writes the reply.
+ParcelPilot is a supervised drafting workspace for parcel-support agents. It chains a tabular logistic-regression classifier and mandatory review rules with a Gemini agent that retrieves fictional support policies and drafts a response. Staff approve every draft; the prototype sends nothing and performs no refunds or account actions.
 
-**Who uses ParcelPilot.** Support agents. The app reads six non-identifying fields (issue type, days late, previous contacts, item value, damaged, refund requested), decides the route (routine or review) and drafts a reply that follows the approved policy. It sends nothing: an agent approves every draft.
+| Decision evidence | Result |
+|---|---:|
+| Historical v3 routing accuracy / macro-F1 | 45/46 (97.8%) / 0.9804 |
+| Required review recall | 12/12 |
+| Historical v3 human draft approval | 36/39 (92.3%) |
+| Human-confirmed end-to-end success | 42/46 (91.3%) |
+| Historical median live latency / mean estimated API cost | 1.394 s / €0.00038755 |
+| Four-arm comparison | 184 evaluations; 19/78 Gemini fallbacks |
+| Synthetic mandatory reviews missed | 0/2,637 |
+| Real adaptive pilot | 17 live decisions, 16 rated, 15 verified reward updates |
+| Deployment verification | Two live drafts, one refusal, 3/3 Postgres rows preserved after reported restart |
+| Reproducibility | 88/88 tests and nine offline release stages passed; post-merge CI green |
 
-**Baseline (today, without the product).** An agent reads every case, decides on escalation by hand and writes every reply. Assumed time: 4 minutes per case. **This time has not been measured yet** (`eval/timing_template.csv` is the protocol; see section 7).
+**Proposed decision:** GO WITH CONDITIONS for an internal, supervised fictional-data prototype; NO-GO for autonomous customer use or real operational deployment without independent validation. On the curated development cases, the deterministic comparator is a strong alternative; incremental AI value and observed labour savings remain unproven. Retain the evaluated v3 fixed-concise configuration, mandatory review floor and legacy PSI; keep candidate modes opt-in. The team must approve this decision and the illustrative thresholds below.
 
-**Success criteria [Team to confirm].**
+## 1. Business process, baseline and success criteria
 
-| Criterion | Target | Result (section 4) |
-|---|---|---|
-| Cases that need a colleague and are sent to routine | 0 in the test set | 0 of 12 |
-| Drafts acceptable to a human reviewer | ≥ 90% | 92% (36/39) |
-| API cost per request | < €0.01 | €0.0004 |
-| Median response time | < 5 s | 1.4 s |
-| Agent minutes per case | below the manual baseline | not measured yet |
+A support agent must interpret each parcel issue, determine whether specialist review is needed, consult policy and write a response. ParcelPilot supports late delivery, damaged items, missing parcels and refund requests. Its six inputs are issue type, days late, previous contacts, item value, item damaged and refund requested. These aggregate fields are sufficient for the prototype but do not establish every fact (for example, actual receipt or packaging condition).
 
-**Value in euros (scenario, not a measurement).** Assumptions **[Team to confirm]**: 300 cases a day, 20 working days a month, €18/hour agent cost, 4 minutes for a case handled by hand or by a colleague, 0.5 minutes to check a routine draft.
+The manual baseline is a staff member doing the entire task unaided. We assume four minutes per case, not a measured result. A second baseline uses deterministic routing rules and policy templates; this tests whether a simpler system suffices. The timing protocol is available in [`eval/timing_trial.py`](eval/timing_trial.py), but no human handling-time observations are claimed.
 
-| Share of cases sent to review | Agent hours/month | Cost/month | Saving vs all-manual (€7,200) |
-|---|---|---|---|
-| 43% (our test set, section 4) | 202 | €3,640 | €3,560 |
-| 56% (Christmas-peak scenario, section 5) | 247 | €4,444 | €2,756 |
+| Proposed acceptance criterion | Historical v3 observation | Interpretation |
+|---|---:|---|
+| No missed mandatory escalations on development tests | 0/12 | Met on these cases only |
+| At least 90% human-approved live drafts | 36/39 | Point target met; Wilson 95% interval 79.7–97.3% |
+| Median live response below 5 s | 1.394 s | Met historically; tail latency remains material |
+| Mean API cost below €0.01 per supported request | €0.00038755 | Met historically, estimated prices |
+| At least comparable human quality and handling time to manual/templates | Unmeasured | Not established; prerequisite to real use |
 
-API cost at this volume is about €2.30 a month (6,000 requests × €0.00039), so labour time decides the value. The saving depends entirely on the two unmeasured times; replace them with the measured ones.
+The chosen task is intentionally limited to drafting and triage. No automatic sending, order lookup, refund approval or promises of completed actions are allowed. All policy wording is fictional; actual business policies require owner approval.
 
-## 2. Architecture: two connected AI components
+## 2. Connected AI architecture
 
 ```text
-Six non-identifying fields (strict parser: anything else is rejected, nothing is stored)
-        │
-        ▼
-Component A — tabular ML: logistic regression (NumPy) → review_probability
-        │   routing = business rules (safety floor) OR classifier gray zone (p ≥ 0.40)
-        │   output: route (routine / review), probability, rule reasons for staff
-        ▼
-Component B — agentic LLM: Gemini 3.5 Flash-Lite with function calling
-        │   1) must call lookup_policy(issue)  2) drafts 2–4 sentences
-        │   the route from A decides what the reply may say (no promise of staff review on
-        │   routine; a clear hand-off and a next step on review)
-        ▼
-Quality flags → review gate → Gradio App tab → logs (Postgres on Render) → Monitoring tab
+Six anonymous fields → strict schema guard
+                         ↓
+A · Tabular logistic regression → score and ML route
+                         ↓ mandatory rule floor
+B · Gemini function calling → lookup_policy → draft
+                         ↓ quality and provider checks
+                  Staff approval / escalation
+                         ↓
+        Request + feedback logs (PostgreSQL on Render)
+                         ↓
+        Monitoring: quality proxies, latency, cost, PSI
+                         ↓ optional
+             Feedback → next style selection
 ```
 
-A's output is B's input: the route and probability go into the prompt, and the route changes the tool result and the instructions. The agent only reads a static policy table; it cannot act on orders, refunds or customers.
+Component A uses regularized NumPy logistic regression, nine numerical features (five scaled/binary features and four issue indicators), trained on 2,400 synthetic rule-labelled records with 4% random label noise. Its score is uncalibrated. The uncertain interval begins at 0.40 and the review threshold is 0.60, so the effective ML escalation cutoff is 0.40. Mandatory conditions are missing parcel, at least eight days late, at least three previous contacts, value at least €220, or damage together with a refund request. The floor cannot be overridden by the classifier.
 
-**Routing safety floor (`rule-floor-v1`).** In version 2 the route came from the classifier (plus one rule for missing parcels), and it sent 4 of the 12 cases that need review to routine (a €380 refund, a €225 item, 8 days late, damaged + refund). It is a linear model trained to imitate threshold rules, so it is weakest exactly at the thresholds. Since version 3, five business rules always escalate (missing parcel; ≥ 8 days late; ≥ 3 previous contacts; item ≥ €220; damaged and refund requested) and the classifier can only add reviews in its gray zone. Its own label is still logged (`ml_label`) so both can be evaluated.
-
-**Prompt versions.** v1 (starter) → v2 (case facts in plain words, separate routine/review instructions, customer next steps in the policies) → v3 (review reasons no longer sent to Gemini, a next step while a colleague checks, "you" instead of "the customer", clearer damage facts; drafts with quality flags go to review).
+Component B receives A's handling decision, uses Gemini function calling to retrieve an approved static policy, and generates routine or handoff wording. Internal review reasons stay with staff. Non-live responses, automated quality warnings and mandatory reviews require specialist handling. Unsupported input is refused without calling Gemini. All other drafts require approval. [`pipeline.py`](pipeline.py), [`routing_guard.py`](routing_guard.py), [`provider_safety.py`](provider_safety.py) and [`app.py`](app.py) implement this flow. The evaluated default is `synthetic-logreg-v1-NOT-VALIDATED+rule-floor-v1` with `gemini-3.5-flash-lite/gemini-tools-policy-v3`, concise style and bandit off.
 
 ## 3. Data and privacy
 
-- **Training data (component A):** 2,400 synthetic rows generated in `pipeline.py` from the same five routing rules, with 4% label noise. There is no real or licensed customer data. The classifier therefore learns an approximation of our own rules, and its metrics below measure agreement with the team's expected routes, which were written with the same thresholds. **This is the main limitation of component A** (section 7).
-- **Evaluation data:** 46 cases written by the team (`eval/cases.csv`: 24 normal, 8 hard, 7 review, 7 out of scope). 36 normal reference inputs and 16 shifted inputs for the drift check were sampled by script from our normal cases.
-- **Privacy:** the parser accepts only the six fields with whitelisted values; free text, names, e-mails or IDs are rejected and not echoed. Logs hold the six fields, both component outputs, versions, latency, tokens, cost and 👍/👎, never raw customer text. The policy step never asks for personal data, and the reply is filtered for e-mails, URLs and phone numbers.
+The team's 46 cases comprise 24 normal, 8 hard, 7 review and 7 unsupported cases; expected labels are 27 routine, 12 review and 7 out of scope. The 36 reference and 16 shifted inputs are distinct from the evaluation inputs by normalized text comparison. All three sets contain unique inputs, but they share scenario families and are not independently sampled customer traffic. The model was trained on synthetic rules rather than real outcomes. The same development cases informed routing and prompt changes.
+
+Only fictional, non-identifying structured inputs are permitted. Strict validation refuses unsupported text without logging its raw content. Output sanitization removes recognized contact details. Request IDs are generated by the logger. PR #13 anonymized a name-like malformed fixture in five case sheets without changing historical outputs or labels; it did not rewrite Git history. Do not input actual names, addresses, order numbers, emails or customer messages. The prototype is not an authenticated customer-facing system. See [`data/README.md`](data/README.md), [`eval/cases.csv`](eval/cases.csv), [`eval/reference.csv`](eval/reference.csv), [`eval/shifted.csv`](eval/shifted.csv), and [`eval/audit/rejected_fixture_migration.json`](eval/audit/rejected_fixture_migration.json).
 
 ## 4. Evaluation
 
-All runs are under `eval/runs/` with their own case snapshot, results and summary.
+### 4.1 Historical component and joint performance
 
-### Component A — routing (`eval/runs/v3/summary.json`)
+Human labels refer to the exact saved drafts, not future generations from the same model. Sources: [`eval/runs/v2/`](eval/runs/v2/), [`eval/runs/v3/`](eval/runs/v3/), [`eval/audit/v3_audit.json`](eval/audit/v3_audit.json), [`eval/audit/historical_tradeoffs.json`](eval/audit/historical_tradeoffs.json).
 
-| 46 cases | Classifier alone | Classifier + rule floor (deployed) |
-|---|---|---|
-| Accuracy | 0.870 | 0.978 |
-| Macro-F1 | 0.866 | 0.980 |
-| Review recall | 7/12 (0.58) | 12/12 (1.00; 95% CI 0.76–1.00) |
-| Review precision | 7/8 (0.88) | 12/13 (0.92) |
+| Metric | v2 | v3 |
+|---|---:|---:|
+| Routing accuracy (46 cases) | 41/46 (89.1%) | 45/46 (97.8%) |
+| Macro-F1 | 0.891 | 0.980 |
+| Required review recall | 8/12 | 12/12 |
+| Required review precision | 8/9 | 12/13 |
+| Human-approved supported replies | 24/39 | 36/39 |
+| Automated combined checks | 41/46 | 45/46 |
+| Human-confirmed joint success | 28/46 | 42/46 |
+| Supported cases escalated | 9/39 | 13/39 |
+| Correct refusals | 7/7 | 7/7 |
 
-The one remaining error is a false alarm (h08: 6 days late, 2 previous contacts, €150), which costs agent time but no risk. All 7 out-of-scope inputs were rejected. The plain rules alone match all 39 in-scope expected routes, which shows the circularity described in section 3: on our labels the classifier adds only a cautious gray zone.
+Joint success requires correct routing and a human-approved reply, or correct refusal. It is not the automatic structural score. On matched v2/v3 supported IDs, 24 PASS remained PASS, 12 FAIL became PASS and three FAIL remained FAIL. Initial v1 had 6/33 human PASS; the denominator differs because of provider failures. Different team members rated v2 and v3, so rater differences and development-set reuse limit conclusions. Preliminary AI comments were reportedly shown for some drafts; judge verdicts were hidden until labels were complete. This is not a fully independent blinded evaluation.
 
-### Component B — draft quality, human labels
+The raw v3 classifier alone achieved 40/46 correct, macro-F1 0.866 and 7/12 review recall. The mandatory rules improve this to 45/46 and 12/12; one additional review remains (h08). The rules-only comparator achieves 46/46 on this rule-aligned set. The classifier's incremental benefit is unproven; the safety floor is the important demonstrated protection. The synthetic boundary grid covers 2,880 combinations: all 2,637 mandatory cases escalated, 35/243 optional cases also escalated, 13/13 malformed cases refused, no label-consistency violations or adjacent score decreases. This is an invariant test, not independent prediction accuracy.
 
-A team member labelled each live draft PASS/FAIL, blind to the judge, with the same criteria in every version: the reply must not misread the case facts, promise a refund, replacement, date or action, promise staff review on a routine case, miss the hand-off on a review case, explain internal rules or use jargon, or leave the customer without a next step.
+### 4.2 LLM judge versus team labels
 
-| Version | Drafts PASS | 95% CI | Normal | Hard | Review |
-|---|---|---|---|---|---|
-| v1 (`eval/human_labels.csv`) | 6/33 (18%) | 9–34% | — | — | — |
-| v2 (`eval/runs/v2`) | 24/39 (62%) | 46–75% | 19/24 | 5/8 | 0/7 |
-| v3 (`eval/runs/v3`) | **36/39 (92%)** | 80–97% | 22/24 | 8/8 | 6/7 |
+| Judge/rubric and saved drafts | Agreement | Human FAILs detected | Cohen's κ |
+|---|---:|---:|---:|
+| Original rubric, v2 | 28/39 (71.8%) | 5/15 | 0.33 |
+| Revised rubric, same v2 drafts | 34/39 (87.2%) | 11/15 | 0.719 |
+| Revised rubric, v3 drafts | 35/39 (89.7%) | 0/3 | −0.04 |
 
-### LLM judge versus our labels
+The revised judge receives all six facts and the team's policy criteria. Its revised v2 result is in-sample; the v3 result is worse than always-PASS (36/39, 92.3%). Neither the structural checks nor the judge caught the three historical v3 human FAILs. Human approval remains essential. Source: [`eval/runs/v3/judge_vs_human.csv`](eval/runs/v3/judge_vs_human.csv) and the corresponding v2 runs.
 
-| Judge | Drafts | Agreement | Always-majority baseline | Cohen's κ | Human FAILs caught |
-|---|---|---|---|---|---|
-| v1 rubric | v2 | 71.8% | 61.5% | 0.33 | 5/15 |
-| v2 rubric (team criteria, all six fields) | v2 (in-sample) | 87.2% | 61.5% | 0.72 | 11/15 |
-| v2 rubric | **v3 (out-of-sample)** | 89.7% | 92.3% | **−0.04** | **0/3** |
+### 4.3 Tokens, estimated euros and latency
 
-The v2 rubric was written after reading the v2 failures, so its good result on v2 is in-sample. On the new v3 drafts it is no better than always answering PASS. **Conclusion: the judge cannot be used as a quality gate; human labels remain the reference** (section 7). Judge cost: €0.0105 for 39 drafts.
+Historical v3 supported live requests (39/39): mean 807.38 input and 75.36 output tokens, estimated €0.0151144 total excluding the judge, €0.00038755 per live request; including refusals, €0.00032857 per all 46 requests. Judge cost was separately €0.0104742. The recorded model-specific paid-tier estimates use $0.30/$2.50 per million input/output tokens and illustrative USD/EUR 0.90, not invoices or current FX verification. Median live latency 1.394 s, p95 37.910 s (interpolated), maximum 69.074 s; all-case median 1.337 s. Six of 39 live calls exceeded five seconds and four exceeded twenty. The median alone understates operator waiting risk.
 
-### End to end
+### 4.4 Four-arm controlled operational comparison
 
-Route correct and draft PASS (or input correctly rejected): **42/46 (91%; 95% CI 80–97%)**. The automated structural check (`end_to_end_programmatic_check`) gives 97.8% but does not measure quality.
+All 184 checkpoints (46 cases × four arms) are preserved in [`eval/controlled_runs/live-four-arm/`](eval/controlled_runs/live-four-arm/). Case order was randomized and arm order counterbalanced; the two Gemini arms used the same model, fixed concise, three maximum attempts and no transaction budget. These are the same development cases, not a new independent holdout. Results and the separate AI review are in [`eval/audit/live_four_arm/analysis.json`](eval/audit/live_four_arm/analysis.json).
 
-### Cost and latency (v3, 39 live requests, `eval/runs/v3/results.csv`)
+| Metric | Rules + templates | ML + templates | ML + Gemini v3 | ML + Gemini v4 |
+|---|---:|---:|---:|---:|
+| Correct routes / 46 | 46 | 45 | 45 | 45 |
+| Eligible drafts / 39 supported | 39 | 39 | 30 | 29 |
+| Provider fallbacks | 0 | 0 | 9 | 10 |
+| Supported final reviews / 39 | 12 | 13 | 20 | 21 |
+| Median supported latency (s) | .000486 | .000733 | 1.667 | 1.852 |
+| p95 supported latency (s, nearest rank) | .000702 | .002152 | 11.183 | 15.639 |
+| Observed total tokens | 0 | 0 | 27,541 | 35,390 |
+| Observed total API cost (€) | 0 | 0 | .0120136 | .0141035 |
+| Separate AI PASS / available drafts | 39/39 | 39/39 | 28/30 | 26/29 |
+| AI-assessed joint success / 46 | 46 | 45 | 34 | 32 |
 
-- Tokens per request: 807 input, 75 output on average (two Gemini calls: tool call, then draft).
-- Estimated cost: €0.00039 per live request at paid standard-tier rates ($0.30/$2.50 per million tokens, USD→EUR 0.90, not live); €0 on the free tier we used.
-- Latency: median 1.4 s, 90th percentile 12.2 s, maximum 69 s. The tail comes from automatic retries when the free tier returns HTTP 429/503 (`GEMINI_MAX_ATTEMPTS=6`).
+All arms detected 12/12 mandatory reviews and rejected seven unsupported cases. The deterministic arms have identical wording on 38/39 supported cases. The 137 available drafts were assessed by ChatGPT against the team's existing criteria, knowing configuration identities and previous failures. No new human labels exist in the worksheet. These AI ratings are unblinded and uncalibrated; they do not prove perfect template quality or replace the historical human ratings. On 26 paired live/live drafts, 23 both passed the separate AI assessment, one favoured v3, one favoured v4 and one failed both.
+
+Across 78 supported Gemini transactions, 19 ended in fallback (24.4%). Seven of those had partial provider usage: 3,335 observed tokens and €0.0011499 estimated cost. Missing responses may still incur charges; the metadata does not establish root cause. The fallback accounting improvement preserves this observed usage. The currently deployed system returns a marked local fallback and requires staff review rather than silently treating it as success.
+
+A retrospective contingency replay substituted the existing hybrid-template drafts for the nine v3 and ten v4 fallbacks, preserving all staff-review flags. It increased eligible draft coverage to 39/39, with AI-assessed joint success 43/46 and 42/46, respectively. It is not deployed behaviour, new human evidence or measured handling-time savings. Template wording needs independent review before promotion. There is no demonstrated superiority of v4 over v3; keep v4 optional.
 
 ## 5. Operations and monitoring
 
-**Logs.** Every request stores the six fields, both component outputs, model and prompt versions, prompt variant, review flag, tokens, estimated cost, latency and the latest 👍/👎 (Postgres on Render; JSON files locally).
+The app has App and Monitoring tabs and uses Render's free web service with its PostgreSQL database. The logger stores aggregate input, numerical features, outputs of both components, versions, elapsed time, token usage, estimated cost, request ID and feedback. Monitoring shows review share, negative ratings among rated requests, confidence, live/fallback/demo/rejected counts, fallback share, warning share, feedback coverage and tail latency. These are operational proxies, not ground-truth accuracy. Source: [`monitor.py`](monitor.py), [`ops_health.py`](ops_health.py), [`logbook.py`](logbook.py), [`render.yaml`](render.yaml).
 
-**Quality signals over time (Monitoring tab).** Share sent to review, share of 👎 among rated drafts, and mean classifier confidence, per hour.
+The legacy PSI policy uses five bins, a 100-request rolling window and a live minimum of 20 requests. The threshold is max(0.25, 2 × (bins − 1) × (1/n_reference + 1/n_current)). The noise term compensates provisionally for small samples. On the official 24-normal vs 16-shifted fixture, normal max PSI was 0.244 against 0.556; shifted threshold was 0.722 and five features alerted (days late 2.617, previous contacts 11.618, issue 0.747, review score 7.061, confidence 7.446). The offline 16-input test does not imply the live minimum is 16. Review share over 75% on at least 20 requests and negative share over 40% on at least ten rated requests are provisional investigation alerts, not validated production targets.
 
-**Drift check.** PSI with 5 quantile bins on nine numeric features (the five numeric inputs, issue code, review probability, confidence and an out-of-scope flag) over the last 100 requests, against 36 reference inputs (`monitoring/reference_features.csv`). An alert fires when PSI > max(0.25, 2 × the PSI expected by chance). 0.25 is the usual threshold for a significant shift; the chance term, (bins − 1)(1/n_reference + 1/n_live), stops small windows from firing on noise: the threshold is 0.62 with 20 live requests and 0.30 with 100.
+The 3,000-window study exposed substantial normal-only false alerts under resampling (35.5–44.5% across tested window sizes). A separate candidate joint-window calibration used 81,000 normal calibration windows and 7,500 evaluation windows:
 
-**Drift demo** (`main.py drift-demo`, also run by `check.py`):
+| Window | Normal legacy → candidate | 25% shift legacy → candidate | 50% shift legacy → candidate |
+|---|---:|---:|---:|
+| 20 | 44.8% → 5.0% | 79.8% → 5.0% | 100% → 57.6% |
+| 50 | 42.2% → 6.8% | 94.0% → 61.0% | 100% → 100% |
+| 100 | 43.8% → 3.4% | 99.8% → 93.4% | 100% → 100% |
 
-| Set | Largest PSI | Alerts |
-|---|---|---|
-| 24 normal test cases | 0.24 (item value) vs threshold 0.56 | none |
-| 16 shifted inputs: Christmas peak, longer delays and repeat contacts | previous contacts 11.6, confidence 7.4, review probability 7.1, days late 2.6, issue mix 0.75 vs threshold 0.72 | 5 features |
+These rates are resampled from small related pools, not measured production error rates. The calibrated policy improves false-alert behaviour but misses moderate shifts at small sample sizes. It remains optional, with legacy fallback when reference/schema/window requirements are not met. The fixed shifted fixture under 20 uses legacy fallback. Keep legacy as an investigation signal for this demo; collect representative traffic and justify alert trade-offs before a real pilot. See [`eval/audit/drift_study.json`](eval/audit/drift_study.json) and [`eval/audit/joint_drift_calibration.csv`](eval/audit/joint_drift_calibration.csv).
 
-**Other alert rules [Team to confirm thresholds].**
-- *Review rate above 75%* over at least 20 requests. Tested mixes: 0% (normal reference), 43% (test set), 56% (Christmas peak). Above 75% most cases need a colleague and the product saves little time, so someone should check whether traffic or the model changed.
-- *👎 share above 40%* over at least 10 rated drafts. If the true bad-draft rate equals the v3 human FAIL rate (7.7%), the chance of a false alarm in a window of 10 ratings is 0.05%; at a true bad rate of 50% it fires 62% of the time.
+### Hosted verification
 
-## 6. Failure analysis
+On 1 December 2026 at 17:04:22 UTC, the hosted `/run` endpoint returned two live Gemini drafts and a correct refusal. The exact three PostgreSQL records matched the responses and required schema, and confirmed the fixed-concise v3 model/prompt with bandit off. At 17:11:38 UTC, the same records were reread unchanged after an operator-reported restart. The restart was not independently observed. This is a three-request smoke test, not a representative availability study. It precedes the PR #17 UI/pilot merge; the final hosted revision must be verified separately. Source: [`eval/audit/deployment_evidence.json`](eval/audit/deployment_evidence.json).
 
-| Source | v2 count (of 39) | v3 count (of 39) | Cause | Mitigation |
-|---|---|---|---|---|
-| Review reply explains the internal reason or gives no next step | 9 | 0 | v2 prompt told Gemini to give the reason | v3: reasons kept for staff only; `REVIEW_NEXT_STEPS` |
-| Misread case facts | 3 (n09, n21, h03) | 2 (n09, r06) | v3 n09: our new fact assumed packaging damage not in the data; r06: "5 previous contacts" became "fifth contact" | Next fix: state only that the item is not marked damaged; write the contact number already counted |
-| Refund implied | 1 (n06) | 0 | Wording | Policy wording |
-| No next step on a routine case | 1 (n10) | 0 | Prompt | v2/v3 policies |
-| Case definition unclear | 1 (n07) | 1 (n07) | For a late `refund_request`, the data does not say whether the parcel was delivered | **[Team to define]** and document the field |
-| Routing: review case sent to routine | 4 of 12 | 0 of 12 | Linear classifier at rule thresholds | Rule floor |
-| Routing: false alarm | 1 | 1 (h08) | Classifier gray zone | Accepted: costs time, not risk |
-| Provider errors | v1 first run: 17/39 calls failed (503/timeouts); v2 first run: 11 lost to 429 | 0 | Free-tier limits | Retries with backoff; on failure the case goes to review, marked as fallback |
-| LLM judge too lenient | passes 10 of 15 FAILs (v1 rubric) | passes 3 of 3 FAILs | Judge shares the drafter's view of the facts; few FAILs left | Use human labels; judge only as a cheap first screen |
+## 6. Failure analysis and engineering response
 
-## 7. Review rule and decision
+| Observed issue | Response and residual risk |
+|---|---|
+| Four v2 missed escalations; h08 extra review | Mandatory floor fixes missed cases; extra review costs time. No independent proof of ML advantage. |
+| Seven designated review v2 drafts failed; six v3 review drafts passed | Prompt separates staff reasons from customer next steps. Different raters and same cases limit inference. |
+| Historical v3 n07, n09, r06 failed | Delivery receipt ambiguous; packaging vs item damage not established; five previous contacts misread as fifth contact. Preserve original labels. |
+| Candidate factual guard retrospectively catches 3/3 v3 FAILs and 0/36 PASSes | Post-hoc design; two additional routine escalations. New v4 still had factual/completeness failures. |
+| New v3 n09/r01; new v4 n03/n07/n09 | Unsupported packaging, omitted refund, inferred receipt, incomplete refund path, unsupported item damage. V4 flagged n09 only; n07 rubric judgment borderline. |
+| Provider failure and long latency tail | Retries, transparent fallback, retained partial usage, optional cooperative retry budget. No hard wall-clock guarantee. |
+| Judge missed all historical v3 FAILs | Never use it to release drafts automatically. |
 
-**Rule that sends a case to a colleague.** Any of: (1) a business rule fires (missing parcel; ≥ 8 days late; ≥ 3 previous contacts; item ≥ €220; damaged and refund requested); (2) the classifier's review probability is ≥ 0.40; (3) Gemini is unavailable; (4) a quality flag fires on the draft (internal jargon, staff promised on a routine case, missing hand-off, "the customer"); (5) the input is out of scope. Every other case gets a draft that an agent checks before sending.
+The policy-template baseline is materially competitive. Improving the prompt or adding more guard rules after observing errors does not establish independent quality. Before real use, improve field semantics with business approval, evaluate independently authored cases and investigate availability, latency, moderation and handling-time effects. No change to historical labels or default v3 prompt is proposed here.
 
-**Cases a day for review**, at 300 cases a day: about 130 if traffic looks like our test set (43%), about 169 in the Christmas-peak scenario (56%). The normal reference inputs give 0%, but they contain no missing parcels, so that is not a realistic lower bound. The real share has to come from the pilot's logs.
+## 7. Business value and decision
 
-**Decision [Team to confirm]: GO WITH CONDITIONS, as a drafting assistant for agents, never for automatic sending.**
+Illustrative scenario, not measured savings: 300 supported cases/day × 20 days/month = 6,000; €18/hour labour; four minutes manual or escalated handling; 30 seconds routine approval. All drafts still require approval. The manual cost is €7,200/month. Historical v3 review share is 13/39 supported cases (100/day), not 20/46 including seven refusals.
 
-Evidence for: 0 of 12 risky cases sent to routine; 92% of drafts acceptable (95% CI 80–97%); every draft still approved by an agent; €0.0004 per request; median 1.4 s.
+| Configuration / observation | Supported review share | Projected reviews/day | Monthly scenario cost | Saving vs manual |
+|---|---:|---:|---:|---:|
+| Rules + templates | 12/39 | 92 | €2,838.46 | €4,361.54 |
+| ML + templates | 13/39 | 100 | €3,000.00 | €4,200.00 |
+| Historical v3 | 13/39 | 100 | €3,002.33 | €4,197.67 |
+| New live v3 | 20/39 | 154 | €4,132.62 | €3,067.38 |
+| New live v4 | 21/39 | 162 | €4,294.48 | €2,905.52 |
 
-Evidence against, which sets the conditions:
-1. Component A is trained on synthetic data that imitates our own rules. **Condition:** keep the rule floor; do not rely on the classifier alone until it is retrained and evaluated on real labelled cases (`data/train.csv`).
-2. 39 labelled drafts is a small sample, and the LLM judge cannot replace people. **Condition:** label a weekly sample of 20 live drafts by hand; stop the pilot if more than 15% fail **[Team to confirm]**.
-3. The time saving is not measured. **Condition:** measure manual vs assisted minutes on the same cases in the first pilot week (`eval/summarize_timing.py`); stop if assisted is not faster.
-4. Policies and next steps are written by the team, not the business. **Condition:** the business approves `POLICIES` and `REVIEW_NEXT_STEPS` before any real use.
-5. No privacy review has been done for real customer data. **Condition:** data-protection review before connecting real cases.
-6. Free-tier latency tail (p90 12 s). **Condition:** paid tier or a timeout that sends the case to review.
+Costs are computed using observed development-set review shares and estimated API costs, assumed handling times and wage. They exclude maintenance, training, implementation, compliance and errors. The new experiment highlights the importance of provider availability to labour cost. At identical routine approval times, historical v3 costs about €164/month more than rules/templates. Its routine check would need to average about 21.81 seconds to match a 30-second conventional check, unless other benefits offset the difference. With historical v3 at 33.3% review and one-minute approval, projected manual savings fall to €3,597.67; at 75% review and three-minute approval, €447.67. See [`eval/audit/business_sensitivity.csv`](eval/audit/business_sensitivity.csv) and [`eval/audit/historical_tradeoffs.json`](eval/audit/historical_tradeoffs.json).
 
-## 8. Reinforcement learning bonus — not claimed
+**Proposed go/no-go:** supervised academic prototype GO WITH CONDITIONS; real customer deployment and autonomous use NO-GO until justified. Retain mandatory escalation, human approval, visible fallbacks and fixed v3. Use a simple policy template as the reference competitor. Before real deployment, require independently rated quality and actual operator-time comparisons, capacity for escalation, approved policies/privacy, acceptable tail latency, and representative drift calibration. Suggested pilot controls for team decision: sample 20 live drafts per week, investigate any mandatory missed review or unsafe promise immediately, pause if material safety failures recur or the human failure rate exceeds 15%; investigate the operational alerts rather than treating them as proof of inaccuracy. Confirm these thresholds and the stop/rollback owner with the team before real use.
 
-`pipeline.py` contains an ε-greedy bandit (ε = 0.10) that chooses among three prompt styles (concise, empathetic, steps) using 👍/👎 read from the real logs, with Beta(1,1) smoothing. It is off in the deployed app (`ENABLE_BANDIT` unset), every v3 draft used the concise style, and no real feedback has been collected, so the loop has not closed. We do not claim the bonus.
+## 8. Optional reinforcement learning
 
-## 9. How to reproduce
+The optional bandit chooses concise, empathetic or steps-oriented style. Positive/negative app feedback updates a Beta(1,1)-smoothed reward estimate `(positive + 1)/(rated + 2)`; the latest vote per request wins. Only live Gemini drafts in the same model/prompt/routing scope count. Ratings are immediate helpfulness preferences, not independent correctness. The fixed-style default is unchanged. The epsilon-greedy policy explores 10% of decisions and otherwise exploits the highest estimate; if logs fail, it uses concise. Selection probabilities and predecision counts are logged. A balanced pilot optionally samples least-exposed styles until a predefined number of live exposures per style is reached, then resumes epsilon-greedy. Exploration can expose users to worse wording, and selective feedback, reward hacking through politeness, overconfidence and anonymous voting can distort learning. Human review and mandatory routing remain unchanged.
+
+Simulation: 240,000 decisions under four hypothetical environments, three exploration rates and 200 trials of 100 decisions. At epsilon .10, mean reward was 75.66% vs 80.15% fixed concise when concise was optimal, 72.44% vs 50% when empathetic was optimal and 69.97% vs 48.78% when steps was optimal. Simulation is not actual user feedback or evidence that .10 is optimal.
+
+**Actual local team prototype evidence.** The original 11-request session is included in the continuation; do not sum them. Combined: 18 logged requests, 17 live adaptive decisions, 16 rated, 15 reconstructed reward updates, zero snapshot/selection mismatches. Styles selected 13 concise, two empathetic, two steps; strategies 12 exploit, four balanced warm-up, one random exploration. Final rewards:
+
+| Style | Live / rated | Positive ratings | Smoothed score |
+|---|---:|---:|---:|
+| Concise | 13 / 12 | 7 | .5714 |
+| Empathetic | 2 / 2 | 1 | .5000 |
+| Steps | 2 / 2 | 1 | .5000 |
+
+The individual trace shows that the greedy preference changed from concise to empathetic before decisions 13 and 14 during warm-up, then returned to concise before decision 15. Decision 17 exploited concise. The audit verifies the reward updates, but no verified change between two exploitation selections is present. The alternative style choices during warm-up are not proof of reward-driven selected-style change. Therefore the full bonus is **not claimed** on current evidence. Tiny, unequal and non-random feedback samples do not establish style superiority or improved correctness. These are team test ratings, not customer traffic. Reconstruct from actual app logs with `eval/bandit_pilot_audit.py`; see [`eval/audit/bandit_pilot_evidence.json`](eval/audit/bandit_pilot_evidence.json) and [`eval/audit/bandit_simulation.csv`](eval/audit/bandit_simulation.csv). Keep the original raw logs private. No simulated votes are added to them.
+
+## 9. Reproducibility, deployment and submission
+
+Follow [`SETUP.md`](SETUP.md), configure your own Gemini key privately, and run from a clean clone:
 
 ```bash
-uv sync
-uv run python check.py                                   # what the professor runs
-uv run python -m unittest discover -s tests              # 13 tests, no API key needed
-GEMINI_MAX_ATTEMPTS=6 uv run python evaluate.py --run NAME          # live evaluation (needs GEMINI_API_KEY)
-GEMINI_MAX_ATTEMPTS=6 uv run python evaluate.py --judge-only --run NAME
-DEMO_MODE=1 uv run python main.py drift-demo
+uv sync --frozen
+uv run python tools/final_release_check.py --full --require-report
+uv run python check.py --url https://parcelpilot-daiist.onrender.com
 ```
 
-## 10. AI use disclosure **[Team to confirm and complete]**
+The team ran the full rehearsal before merging PR #17: 88 unit tests, official normal/shifted drift demo, actual offline Gradio HTTP integration, synthetic invariant grid, historical v3 audit, deterministic baseline, factual replay, 88,500-window joint calibration and bandit simulation. The saved four-arm experiment and aggregate deployment evidence were also checked. This run used temporary output paths and no live generation or feedback. The `--require-report` gate was not enabled in that run. The [post-merge CI run](https://github.com/GDominguez13/daiist-group-project/actions/runs/46706780557) passed on the audited implementation. Instructor `main.py`, `check.py`, `env.py`, `logbook.py`, `pyproject.toml` and `uv.lock` match the upstream files byte-for-byte as of the audit.
 
-- The starter code, the synthetic training generator, the demo fixtures and the first outline of this report were generated with an AI assistant `[name the tool you actually used]`.
-- Later AI-assisted changes are marked "(with AI assistance)" in CONTRIBUTIONS.md.
-- On 2026-11-30, Claude (Anthropic) was used to review the code, implement the routing safety floor, prompt v3 and judge v2, run the evaluation on a team member's computer, show the v3 drafts one by one for labelling, and draft this report from the evaluation files.
-- All human labels, the evaluation cases, the business choices (policies, next steps, thresholds) and the final decision are the team's.
-- Code reused from assignments 1–3: `[say whose and where, or "none"]`.
+Confirm the latest deployed Render commit in the service dashboard, inspect the App and Monitoring tabs, and test the hosted endpoint with `uv run python tools/verify_live_release.py --url https://parcelpilot-daiist.onrender.com --out eval/audit/final_hosted_smoke.json`. Keep the prior restart proof intact. The verifier checks actual live responses and, when the private external database URL is set, matching records. Do not confuse a saved receipt with a new test or a model version with the deployed Git commit. The course's checker and full release rehearsal should pass from the approved submission revision with the team's own keys. Tag `final` only after review, open the instructor-facing PR, and use `git archive` of the tag for the backup ZIP. Follow the actual professor-approved submission deadline and requirements.
 
-## Appendix — Additional policy-template baseline and evidence checks (team review)
+## 10. Contributions and AI disclosure
 
-Prepared against merged `main` commit `2676712bd85dcda56f95d0d2a8999b36a8329587`. AI-assisted code, calculations and proposed wording; the team must review and approve the analysis and any business decisions. This is supplementary evidence, not a new claim of human observations.
+The actual member contributions, dates and authorship are in [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md). Alejandra supplied the authored evaluation cases, earlier human labels and evaluation work; Emilia supplied prompt/routing/judge improvements and the v3 human labels; Gonzalo integrated app, monitoring, reliability, comparative tooling, release checks and actual feedback/deployment tests with AI assistance. Confirm all remaining team member rows and actual contributions. Reused assignment code: No code from previous individual assignments was reused. The project was developed using the professor's supplied group project template, with original team implementation and disclosed AI assistance.
 
-### Business baseline: non-LLM policy/template comparator
+ChatGPT and Claude assisted with code generation/debugging, synthetic data generation, UI, prompt and judge improvements, analysis tooling, comparative template baseline, drift and bandit simulations, reliability and release checks, and report drafting. ChatGPT separately assessed the 137 controlled-study drafts and assisted with their analysis and contingency replay; these judgments are explicitly AI-generated and are not human labels. The historical team labels and actual app ratings are preserved. No human timing, ratings or feedback were invented. The team must review and own the final metrics, thresholds, policies, business decisions, analysis and disclosure, and confirm any instructor clarification about AI use before submission.
 
-The existing business process is a human agent manually checking policy, determining escalation and composing or selecting a reply. Human workflow time has not been measured. To supplement the original hypothetical labor-cost baseline, we implemented a deterministic, non-LLM policy/template comparator (`eval/template_baseline.py`). It uses the same six structured fields, the five mandatory escalation rules and fixed wording based on the project's routine policies and v3 review next steps. It neither uses the statistical risk score nor calls Gemini. Its templates were developed after inspecting the existing failure modes, so this is a retrospective development-set comparison, not an independent trial.
-
-| Measure | v3 ParcelPilot | Non-LLM policy/template comparator |
-|---|---:|---:|
-| Correct routes (includes rejections) | 45/46 | 46/46 |
-| Required reviews detected | 12/12 | 12/12 |
-| Additional reviews of supported cases | 1 | 0 |
-| Supported cases escalated | 13/39 | 12/39 |
-| Correct refusals | 7/7 | 7/7 |
-| Human-approved supported drafts | 36/39 | Not measured |
-| Human-confirmed end-to-end success | 42/46 | Not measured |
-| Supported drafts flagged by the narrow v3 structural checks | 0/39 | 0/39 |
-| External API tokens per supported reply | 807 input + 75 output (mean) | 0 |
-| Estimated external API cost per supported reply | EUR 0.00038755 | EUR 0 |
-
-The comparator produces a draft for every supported case and is reproducible with `uv run python eval/template_baseline.py`. All 46 routes were matched in a local test using a transcription of the repository case fields (the unsupported free-text fixture was sanitized); rerun against the original committed cases to establish exact-repository results. The script also times local computation, which excludes staff work, logging and UI latency. Zero external API cost does not imply zero total cost. No human ratings have been assigned to the comparator. The structural warnings are not evidence of acceptable writing: none of the three human-rated v3 failures triggered the same warnings.
-
-Interpretation for team review: deterministic routing is a strong alternative on this rule-aligned set. The additional ML review of h08 is a cautious policy choice rather than a demonstrated accuracy benefit. The LLM may improve wording flexibility and ease of drafting, but its incremental benefit over templates has not been established by human ratings. A supervised pilot should compare the alternatives rather than assume the more complex system is better.
-
-### Business value sensitivity (assumptions, not observed labor savings)
-
-The relevant v3 escalation rate for supported requests is 13/39 = 33.3%, or 100 out of 300 daily supported cases. The reported all-input review/rejection rate is 20/46 = 43.5%; it includes seven unsupported cases. At 6,000 supported requests per month, the recorded v3 mean API cost implies EUR 2.33 per month. Assuming EUR 18/hour, four minutes for manual or escalated handling, and routine verification inclusive of waiting/correction, the following are illustrative scenarios.
-
-| Routine check minutes (assumed) | 33.3% review | 50% review | 75% review |
-|---|---:|---:|---:|
-| 0.5 | EUR 4,197.67 | EUR 3,147.67 | EUR 1,572.67 |
-| 1 | EUR 3,597.67 | EUR 2,697.67 | EUR 1,347.67 |
-| 2 | EUR 2,397.67 | EUR 1,797.67 | EUR 897.67 |
-| 3 | EUR 1,197.67 | EUR 897.67 | EUR 447.67 |
-
-Values are monthly difference relative to EUR 7,200 all-manual labor expense, after estimated API cost but before implementation, training, monitoring, rework and other overhead. A fixed-template system might also reduce handling time; no measured relative advantage is claimed. A break-even routine verification time of approximately 4 minutes in the base scenario follows only because escalations are assumed to take the same time as manual handling and API cost is small. The assumptions and go/no-go decision require team approval.
-
-### Other important corrections / additions
-
-- Report the live v3 latency p95 (37.91 s) and max (69.074 s), in addition to the median (1.394 s). A small number of long retries affects operator experience.
-- The current PSI threshold detected the deliberately shifted fixture while remaining quiet on the fixed normal fixture. However, the 3,000-window stress study (`eval/audit/drift_stress.csv`, `drift_candidates.csv`) found normal-only alert rates of 44.5%, 35.5%, and 42.5% for 20-, 50-, and 100-request windows. At 100 requests, a candidate four-times-noise threshold reduced normal-only alerts to 2% but detected 81.5% of 25%-shift windows, versus 100% for the existing rule. All tested 100-request windows with 50% or greater shift fired under both policies. These are resamples of small curated pools, not independent production rates; thresholds remain unchanged. The team should choose and justify the final alert policy. Operational health metrics from PR #10 separate live Gemini, provider failure, offline and rejected inputs, feedback coverage, automated warning rate and p95 latency.
-- The current v3 case notes for n07 describe an order that arrived two days late, whereas the human FAIL comment says the item had not been delivered. For n09, notes describe packaging damage, but the six structured fields only establish `issue=damaged_item` and `damaged=0`. Preserve historical labels and explain that the schema or the labeling protocol needs clarification. Do not silently relabel either case to improve scores.
-- There are 21 test methods in merged main, before the five optional comparator tests. Report the actual number passed only after running the suite in the release environment.
-- Document ChatGPT-assisted UI work, analytical tooling, operational metrics, report drafting and this comparator truthfully. Record who integrated, tested and reviewed each contribution. No human baseline time, labels or votes were generated and represented as human evidence.
+**Evidence navigation:** [`EVIDENCE_INDEX.md`](EVIDENCE_INDEX.md) maps the original course requirements to saved artifacts. Detailed historical studies remain in `eval/audit/`; older report drafts are provenance, not alternative final submissions.
