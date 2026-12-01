@@ -18,6 +18,7 @@ ParcelPilot is a supervised drafting workspace for parcel-support agents. It cha
 | Held-out human draft approval (15 new cases) | 13/15 (86.7%) |
 | Human-confirmed end-to-end success | 42/46 (91.3%) |
 | Historical median live latency / mean estimated API cost | 1.394 s / €0.00038755 |
+| Measured staff time per case, manual vs assisted (10 paired cases, 2 people) | 77.0 s vs 88.7 s (median 63.0 vs 70.8 s); no time saving shown |
 | Four-arm comparison | 184 evaluations; 19/78 Gemini fallbacks |
 | Synthetic mandatory reviews missed | 0/2,637 |
 | Real adaptive pilot | 17 live decisions, 16 rated, 15 verified reward updates |
@@ -30,7 +31,18 @@ ParcelPilot is a supervised drafting workspace for parcel-support agents. It cha
 
 A support agent must interpret each parcel issue, determine whether specialist review is needed, consult policy and write a response. ParcelPilot supports late delivery, damaged items, missing parcels and refund requests. Its six inputs are issue type, days late, previous contacts, item value, item damaged and refund requested. These aggregate fields are sufficient for the prototype but do not establish every fact (for example, actual receipt or packaging condition).
 
-The manual baseline is a staff member doing the entire task unaided. We assume four minutes per case, not a measured result. A second baseline uses deterministic routing rules and policy templates; this tests whether a simpler system suffices. We still use an LLM for the reply because, with templates, someone has to write and maintain a sentence by hand for every combination of the six fields, and a new policy means changing code. The Gemini agent writes the reply from the facts of the case and the policy it looks up, so a policy change only means editing the policy text. Our results do not show that the Gemini replies are better than the templates (§4.4), and this is one of the reasons the decision is GO WITH CONDITIONS. The timing protocol is available in [`eval/timing_trial.py`](eval/timing_trial.py), but no human handling-time observations are claimed.
+The manual baseline is a staff member doing the entire task without the app: reading the case, choosing the route with the review rules and writing the reply, helped only by a sheet of reply templates. Before building the app we assumed four minutes per case; we have since measured it (below). A second baseline uses deterministic routing rules and policy templates; this tests whether a simpler system suffices. We still use an LLM for the reply because, with templates, someone has to write and maintain a sentence by hand for every combination of the six fields, and a new policy means changing code. The Gemini agent writes the reply from the facts of the case and the policy it looks up, so a policy change only means editing the policy text. Our results do not show that the Gemini replies are better than the templates (§4.4), and this is one of the reasons the decision is GO WITH CONDITIONS.
+
+**Measured staff time.** Two team members (Alejandra and Emilia) handled the same 10 fictional cases with [`eval/timing_trial.py`](eval/timing_trial.py): each person did five cases manually and five with the app, with the workflows swapped between the two people, so every case was timed once each way. The script times from the moment the case is shown until the final route and reply are typed, including the Gemini call in the assisted cases. All ten Gemini drafts were live.
+
+| | Manual (with templates) | Assisted (ParcelPilot) |
+|---|---:|---:|
+| Mean time per case | 77.0 s | 88.7 s |
+| Median time per case | 63.0 s | 70.8 s |
+| Mean without case n21 | 82.2 s | 74.9 s |
+| Correct final route | 10/10 | 10/10 |
+
+The assisted workflow was faster in only 4 of the 10 pairs. Assisted case n21 (212.9 s) is inflated because the participant asked questions about the procedure while the timer was running; without it the assisted mean is 7 seconds lower than the manual one, which is within the noise of 10 cases. In several assisted cases the participant rewrote the AI draft with her own template instead of editing it, which removes most of the possible saving. On this sample, **ParcelPilot does not make staff faster than a person with good templates**. The four-minute assumption was also far too high: with templates, manual handling took about one minute. Limitations: two people, ten cases, both participants already knew the cases, and the reply quality of the 20 final replies still has to be rated blind by a third team member ([`eval/audit/timing_blind_review.csv`](eval/audit/timing_blind_review.csv); the key is in `timing_review_key.csv`). Data: [`eval/audit/timing_A.csv`](eval/audit/timing_A.csv), [`eval/audit/timing_B.csv`](eval/audit/timing_B.csv), [`eval/audit/timing_paired.csv`](eval/audit/timing_paired.csv).
 
 | Proposed acceptance criterion | Historical v3 observation | Interpretation |
 |---|---:|---|
@@ -38,7 +50,7 @@ The manual baseline is a staff member doing the entire task unaided. We assume f
 | At least 90% human-approved live drafts | 36/39 | Point target met; Wilson 95% interval 79.7–97.3% |
 | Median live response below 5 s | 1.394 s | Met historically; tail latency remains material |
 | Mean API cost below €0.01 per supported request | €0.00038755 | Met historically, estimated prices |
-| At least comparable human quality and handling time to manual/templates | Unmeasured | Not established; prerequisite to real use |
+| Handling time no worse than manual with templates | 88.7 s assisted vs 77.0 s manual (10 paired cases) | Not met on this small sample; quality comparison pending blind rating |
 
 The chosen task is intentionally limited to drafting and triage. No automatic sending, order lookup, refund approval or promises of completed actions are allowed. All policy wording is fictional; actual business policies require owner approval.
 
@@ -171,7 +183,7 @@ The policy-template baseline is materially competitive. Improving the prompt or 
 
 ## 7. Business value and decision
 
-Illustrative scenario, not measured savings: 300 supported cases/day × 20 days/month = 6,000; €18/hour labour; four minutes manual or escalated handling; 30 seconds routine approval. All drafts still require approval. The manual cost is €7,200/month. Historical v3 review share is 13/39 supported cases (100/day), not 20/46 including seven refusals.
+**Original assumption (before measuring).** Illustrative scenario: 300 supported cases/day × 20 days/month = 6,000; €18/hour labour; four minutes manual or escalated handling; 30 seconds routine approval. All drafts still require approval. The manual cost is €7,200/month. Historical v3 review share is 13/39 supported cases (100/day), not 20/46 including seven refusals.
 
 | Configuration / observation | Supported review share | Projected reviews/day | Monthly scenario cost | Saving vs manual |
 |---|---:|---:|---:|---:|
@@ -183,7 +195,9 @@ Illustrative scenario, not measured savings: 300 supported cases/day × 20 days/
 
 Costs are computed using observed development-set review shares and estimated API costs, assumed handling times and wage. They exclude maintenance, training, implementation, compliance and errors. The new live runs send more cases to review (20/39 and 21/39) mainly because Gemini failed 9 and 10 times on the free tier, and every failure is sent to a colleague, which shows how much provider availability affects labour cost. At identical routine approval times, historical v3 costs about €164/month more than rules/templates. Its routine check would need to average about 21.81 seconds to match a 30-second conventional check, unless other benefits offset the difference. With historical v3 at 33.3% review and one-minute approval, projected manual savings fall to €3,597.67; at 75% review and three-minute approval, €447.67. See [`eval/audit/business_sensitivity.csv`](eval/audit/business_sensitivity.csv) and [`eval/audit/historical_tradeoffs.json`](eval/audit/historical_tradeoffs.json).
 
-**Go/no-go:** GO WITH CONDITIONS for a supervised academic prototype, and NO-GO for autonomous use or real customer deployment. We keep mandatory escalation, human approval, visible fallbacks and the fixed v3 prompt, and we use the simple policy template as the reference competitor. Before a real deployment we require independently rated quality, a measured operator-time comparison, capacity for the escalations, approved policies and privacy, an acceptable latency tail and drift thresholds calibrated on real traffic. During a pilot we would sample 20 live drafts per week, investigate any missed mandatory review or unsafe promise immediately, and pause the pilot if safety failures repeat or the human FAIL rate goes above 15%. The operational alerts are signals to investigate, not proof that the drafts are wrong.
+**Same scenario with the measured times.** The table above relies on the four-minute assumption and on a 30-second routine approval, and our timing trial does not support either. With the measured mean times, 6,000 cases a month cost €2,310.90 of staff time manually (77.0 s per case) and €2,661.90 with ParcelPilot (88.7 s), plus €2.33 of estimated API cost: about **€353 a month more** with the app. Without the inflated case n21 the app saves about €214 a month (82.2 s vs 74.9 s per case); with the medians it costs about €237 more. So the measured value of the app in staff time is between a small loss and a small saving, close to zero, and far below the €4,000+ a month suggested by the assumptions. The money case for ParcelPilot therefore rests on the other benefits — every mandatory review was caught (12/12, and 0 of 2,637 in the synthetic grid) and a first draft is always ready — not on speed, which is another reason the decision is GO WITH CONDITIONS and not GO.
+
+**Go/no-go:** GO WITH CONDITIONS for a supervised academic prototype, and NO-GO for autonomous use or real customer deployment. We keep mandatory escalation, human approval, visible fallbacks and the fixed v3 prompt, and we use the simple policy template as the reference competitor. Before a real deployment we require independently rated quality, a larger operator-time comparison with real agents that shows a saving (our 10-case trial does not), capacity for the escalations, approved policies and privacy, an acceptable latency tail and drift thresholds calibrated on real traffic. During a pilot we would sample 20 live drafts per week, investigate any missed mandatory review or unsafe promise immediately, and pause the pilot if safety failures repeat or the human FAIL rate goes above 15%. The operational alerts are signals to investigate, not proof that the drafts are wrong.
 
 ## 8. Optional reinforcement learning
 
