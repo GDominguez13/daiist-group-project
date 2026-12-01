@@ -33,3 +33,17 @@ uv run python tools/final_release_check.py --full --require-report
 ```
 
 The rehearsal replays saved evidence, performs offline HTTP and drift checks, and writes temporary outputs. It does not re-generate historical Gemini drafts, send feedback or establish new hosted availability. A separate live check is needed on the deployed final revision. Follow [Final release guide](docs/archive/FINAL_RELEASE.md) for the pilot, final report and fresh-clone sequence.
+
+
+## Additional comparative evaluation sprint
+
+- [Consolidated findings](eval/sprint/FINDINGS.md)
+- [Human comparative results](eval/sprint/summary.json)
+- [Human-labelled classifier](eval/sprint/train_candidate_summary.json)
+- [Training and failure audit](eval/sprint/closeout_audit.json)
+- [Operational analysis](eval/sprint/ops_offline_summary.json)
+- [Reproduction instructions](SPRINT_README.md)
+
+The original evaluated configuration is retained. The candidate
+classifier and optional factual safeguard are experimental.
+Local verification passed 110 tests and nine offline release stages.

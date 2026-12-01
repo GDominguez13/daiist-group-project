@@ -1,0 +1,25 @@
+id,input,stratum,rules_route,hybrid_route,ml_score
+R01,issue=late_delivery; days_late=6; previous_contacts=2; item_value_eur=110; damaged=0; refund_requested=0,disagreement,routine,review,0.4011
+R02,issue=late_delivery; days_late=7; previous_contacts=1; item_value_eur=195; damaged=0; refund_requested=0,disagreement,routine,review,0.4051
+R03,issue=damaged_item; days_late=0; previous_contacts=1; item_value_eur=215; damaged=1; refund_requested=0,agreement,routine,routine,0.2919
+R04,issue=refund_request; days_late=2; previous_contacts=0; item_value_eur=25; damaged=0; refund_requested=1,agreement,routine,routine,0.1119
+R05,issue=late_delivery; days_late=5; previous_contacts=2; item_value_eur=215; damaged=0; refund_requested=0,disagreement,routine,review,0.5064
+R06,issue=refund_request; days_late=4; previous_contacts=1; item_value_eur=110; damaged=0; refund_requested=1,agreement,routine,routine,0.2843
+R07,issue=late_delivery; days_late=6; previous_contacts=0; item_value_eur=145; damaged=0; refund_requested=0,agreement,routine,routine,0.2221
+R08,issue=late_delivery; days_late=4; previous_contacts=2; item_value_eur=215; damaged=0; refund_requested=0,disagreement,routine,review,0.4807
+R09,issue=refund_request; days_late=7; previous_contacts=2; item_value_eur=215; damaged=0; refund_requested=1,disagreement,routine,review,0.6056
+R10,issue=refund_request; days_late=2; previous_contacts=1; item_value_eur=215; damaged=0; refund_requested=1,agreement,routine,routine,0.3544
+R11,issue=late_delivery; days_late=6; previous_contacts=2; item_value_eur=175; damaged=0; refund_requested=0,disagreement,routine,review,0.4817
+R12,issue=refund_request; days_late=2; previous_contacts=2; item_value_eur=145; damaged=0; refund_requested=1,agreement,routine,routine,0.3922
+R13,issue=late_delivery; days_late=6; previous_contacts=1; item_value_eur=215; damaged=0; refund_requested=0,disagreement,routine,review,0.4046
+R14,issue=late_delivery; days_late=5; previous_contacts=2; item_value_eur=145; damaged=0; refund_requested=0,disagreement,routine,review,0.4189
+R15,issue=refund_request; days_late=0; previous_contacts=2; item_value_eur=25; damaged=0; refund_requested=1,agreement,routine,routine,0.223
+R16,issue=late_delivery; days_late=4; previous_contacts=2; item_value_eur=175; damaged=0; refund_requested=0,disagreement,routine,review,0.4307
+R17,issue=late_delivery; days_late=6; previous_contacts=2; item_value_eur=215; damaged=0; refund_requested=0,disagreement,routine,review,0.532
+R18,issue=late_delivery; days_late=4; previous_contacts=0; item_value_eur=195; damaged=0; refund_requested=0,agreement,routine,routine,0.2302
+R19,issue=refund_request; days_late=7; previous_contacts=1; item_value_eur=65; damaged=0; refund_requested=1,agreement,routine,routine,0.3012
+R20,issue=refund_request; days_late=7; previous_contacts=2; item_value_eur=145; damaged=0; refund_requested=1,disagreement,routine,review,0.519
+R21,issue=late_delivery; days_late=2; previous_contacts=0; item_value_eur=145; damaged=0; refund_requested=0,agreement,routine,routine,0.1591
+R22,issue=refund_request; days_late=6; previous_contacts=1; item_value_eur=145; damaged=0; refund_requested=1,agreement,routine,routine,0.3679
+R23,issue=late_delivery; days_late=7; previous_contacts=2; item_value_eur=195; damaged=0; refund_requested=0,disagreement,routine,review,0.5325
+R24,issue=late_delivery; days_late=4; previous_contacts=0; item_value_eur=145; damaged=0; refund_requested=0,agreement,routine,routine,0.1886

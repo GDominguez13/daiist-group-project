@@ -23,7 +23,7 @@ ParcelPilot is a supervised drafting workspace for parcel-support agents. It cha
 | Synthetic mandatory reviews missed | 0/2,637 |
 | Real adaptive pilot | 17 live decisions, 16 rated, 15 verified reward updates |
 | Deployment verification | Two live drafts, one refusal, 3/3 Postgres rows preserved after reported restart |
-| Reproducibility | 86/86 tests and nine offline release stages passed on the final code; PR #17 post-merge CI green |
+| Reproducibility | 110/110 tests and nine offline release stages passed locally after the additional evaluation sprint |
 
 **Decision:** GO WITH CONDITIONS for an internal, supervised drafting assistant on fictional data, and NO-GO for sending replies automatically or for real customer use without independent validation. The conditions are that we keep the mandatory review rules, human approval of every draft and visible fallbacks, and that we keep the evaluated v3 configuration with the bandit and the candidate modes off. On our development cases the rules-and-templates comparator is as accurate as the AI system, so the extra value of the AI and the labour savings are not proven yet, and they are the first things we would measure in a real pilot.
 
@@ -146,6 +146,35 @@ All arms detected 12/12 mandatory reviews and rejected seven unsupported cases. 
 Across 78 supported Gemini transactions, 19 ended in fallback (24.4%). Seven of those had partial provider usage: 3,335 observed tokens and €0.0011499 estimated cost. Missing responses may still incur charges; the metadata does not establish root cause. The fallback accounting improvement preserves this observed usage. The currently deployed system returns a marked local fallback and requires staff review rather than silently treating it as success.
 
 After the runs, we replayed them with the template draft in place of each Gemini fallback (nine in v3 and ten in v4), keeping all staff-review flags. It increased eligible draft coverage to 39/39, with AI-assessed joint success 43/46 and 42/46, respectively. It is not deployed behaviour, new human evidence or measured handling-time savings. Template wording needs independent review before promotion. There is no demonstrated superiority of v4 over v3; keep v4 optional.
+
+
+### Additional human evaluation and improvement sprint
+
+See [detailed findings](eval/sprint/FINDINGS.md) for the frozen worksheets,
+human labels, candidate model evaluation and reproducible analysis.
+
+- Rules alone agreed with 24/24 new diagnostic routing labels, compared
+  with 12/24 for the original synthetic hybrid.
+- A candidate trained on 60 human-labelled fictional cases eliminated
+  13 unnecessary reviews across three selected test sets while preserving
+  mandatory escalation through the rule floor.
+- Rules alone matched the new hybrid on every tested routing case.
+- Templates received 10/12 human approvals versus 8/12 for Gemini.
+  The paired difference was inconclusive (exact McNemar p = 0.625).
+- The factual safeguard detected all five previously known failures but
+  none of the four Gemini drafts rejected in the additional evaluation.
+- Three training labels conflicted with mandatory business policy.
+  The original labels were preserved.
+- All 110 unit tests and nine offline release stages passed.
+
+These results do not establish incremental AI value over conventional
+software. The experimental classifier and post-draft safeguard remain
+undeployed candidates. The evaluated v3 configuration is unchanged.
+
+AI assistance was used to design the supplementary experiments,
+implement the analysis tools and draft the findings. Human reviewers
+supplied the recorded judgments. No ratings or timings were invented.
+
 
 ## 5. Operations and monitoring
 

@@ -1,0 +1,238 @@
+{
+  "draft_guard_replay": {
+    "rules_template": {
+      "failed": 2,
+      "failed_flagged": 0,
+      "passed": 10,
+      "passed_flagged": 0
+    },
+    "hybrid_v3": {
+      "failed": 4,
+      "failed_flagged": 0,
+      "passed": 8,
+      "passed_flagged": 0
+    }
+  },
+  "draft_rows": [
+    {
+      "id": "D01",
+      "case_id": "h01",
+      "arm": "hybrid_v3",
+      "human_label": "FAIL",
+      "guard_flags": []
+    },
+    {
+      "id": "D02",
+      "case_id": "n16",
+      "arm": "rules_template",
+      "human_label": "PASS",
+      "guard_flags": []
+    },
+    {
+      "id": "D03",
+      "case_id": "n10",
+      "arm": "rules_template",
+      "human_label": "PASS",
+      "guard_flags": []
+    },
+    {
+      "id": "D04",
+      "case_id": "h04",
+      "arm": "rules_template",
+      "human_label": "PASS",
+      "guard_flags": []
+    },
+    {
+      "id": "D05",
+      "case_id": "h04",
+      "arm": "hybrid_v3",
+      "human_label": "FAIL",
+      "guard_flags": []
+    },
+    {
+      "id": "D06",
+      "case_id": "r07",
+      "arm": "hybrid_v3",
+      "human_label": "FAIL",
+      "guard_flags": []
+    },
+    {
+      "id": "D07",
+      "case_id": "n19",
+      "arm": "rules_template",
+      "human_label": "PASS",
+      "guard_flags": []
+    },
+    {
+      "id": "D08",
+      "case_id": "n16",
+      "arm": "hybrid_v3",
+      "human_label": "PASS",
+      "guard_flags": []
+    },
+    {
+      "id": "D09",
+      "case_id": "r02",
+      "arm": "rules_template",
+      "human_label": "FAIL",
+      "guard_flags": []
+    },
+    {
+      "id": "D10",
+      "case_id": "h05",
+      "arm": "hybrid_v3",
+      "human_label": "PASS",
+      "guard_flags": []
+    },
+    {
+      "id": "D11",
+      "case_id": "r01",
+      "arm": "rules_template",
+      "human_label": "PASS",
+      "guard_flags": []
+    },
+    {
+      "id": "D12",
+      "case_id": "r07",
+      "arm": "rules_template",
+      "human_label": "FAIL",
+      "guard_flags": []
+    },
+    {
+      "id": "D13",
+      "case_id": "n17",
+      "arm": "hybrid_v3",
+      "human_label": "PASS",
+      "guard_flags": []
+    },
+    {
+      "id": "D14",
+      "case_id": "n06",
+      "arm": "rules_template",
+      "human_label": "PASS",
+      "guard_flags": []
+    },
+    {
+      "id": "D15",
+      "case_id": "n10",
+      "arm": "hybrid_v3",
+      "human_label": "PASS",
+      "guard_flags": []
+    },
+    {
+      "id": "D16",
+      "case_id": "h05",
+      "arm": "rules_template",
+      "human_label": "PASS",
+      "guard_flags": []
+    },
+    {
+      "id": "D17",
+      "case_id": "n17",
+      "arm": "rules_template",
+      "human_label": "PASS",
+      "guard_flags": []
+    },
+    {
+      "id": "D18",
+      "case_id": "r05",
+      "arm": "rules_template",
+      "human_label": "PASS",
+      "guard_flags": []
+    },
+    {
+      "id": "D19",
+      "case_id": "n06",
+      "arm": "hybrid_v3",
+      "human_label": "PASS",
+      "guard_flags": []
+    },
+    {
+      "id": "D20",
+      "case_id": "r05",
+      "arm": "hybrid_v3",
+      "human_label": "PASS",
+      "guard_flags": []
+    },
+    {
+      "id": "D21",
+      "case_id": "n19",
+      "arm": "hybrid_v3",
+      "human_label": "PASS",
+      "guard_flags": []
+    },
+    {
+      "id": "D22",
+      "case_id": "r01",
+      "arm": "hybrid_v3",
+      "human_label": "FAIL",
+      "guard_flags": []
+    },
+    {
+      "id": "D23",
+      "case_id": "r02",
+      "arm": "hybrid_v3",
+      "human_label": "PASS",
+      "guard_flags": []
+    },
+    {
+      "id": "D24",
+      "case_id": "h01",
+      "arm": "rules_template",
+      "human_label": "PASS",
+      "guard_flags": []
+    }
+  ],
+  "paired_draft_test": {
+    "rated_pairs": 12,
+    "template_only_pass": 3,
+    "gemini_only_pass": 1,
+    "exact_two_sided_mcnemar_p": 0.625
+  },
+  "routing_disagreements": {
+    "rules_correct": 12,
+    "hybrid_correct": 0,
+    "exact_two_sided_mcnemar_p": 0.00048828125
+  },
+  "nonempty_draft_comments": 0,
+  "limitations": [
+    "Retrospective checks of saved outputs; not fresh live performance. No causal inference or population generalization from enriched samples.",
+    "A guard flag requests inspection; no flag is not an approval. P-values are descriptive of these paired samples, not production significance.",
+    "Training label conflicts must be adjudicated by humans; no label is edited by this tool."
+  ],
+  "training_audit": {
+    "counts": {
+      "mandatory__review": 17,
+      "mandatory__routine": 3,
+      "optional__review": 1,
+      "optional__routine": 39
+    },
+    "mandatory_cases_labelled_routine": [
+      {
+        "id": "M14",
+        "input": "issue=refund_request; days_late=7; previous_contacts=3; item_value_eur=32; damaged=0; refund_requested=1",
+        "label": "routine",
+        "mandatory_reasons": [
+          "the customer has already contacted us 3 times"
+        ]
+      },
+      {
+        "id": "M29",
+        "input": "issue=missing_parcel; days_late=3; previous_contacts=2; item_value_eur=125; damaged=0; refund_requested=0",
+        "label": "routine",
+        "mandatory_reasons": [
+          "missing parcels always need a colleague to check them"
+        ]
+      },
+      {
+        "id": "M47",
+        "input": "issue=refund_request; days_late=1; previous_contacts=1; item_value_eur=220; damaged=0; refund_requested=1",
+        "label": "routine",
+        "mandatory_reasons": [
+          "the item is high value (220 EUR)"
+        ]
+      }
+    ],
+    "mandatory_unsure_or_blank": 0
+  }
+}

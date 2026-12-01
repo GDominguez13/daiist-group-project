@@ -1,0 +1,16 @@
+id,expected,rules,synthetic_ml,synthetic_hybrid,human_labelled_ml,human_labelled_hybrid,candidate_score
+x01,routine,routine,routine,routine,routine,routine,0.06628621942338328
+x02,routine,routine,routine,routine,routine,routine,0.10889399464249237
+x03,routine,routine,routine,routine,routine,routine,0.18730990266007796
+x04,routine,routine,routine,routine,routine,routine,0.0809707916646829
+x05,routine,routine,routine,routine,routine,routine,0.23122100494824377
+x06,routine,routine,routine,routine,routine,routine,0.16817959672302255
+x07,routine,routine,routine,routine,routine,routine,0.06889188103431051
+x08,routine,routine,routine,routine,routine,routine,0.12734680703034965
+x09,routine,routine,routine,routine,routine,routine,0.09183461012320557
+x10,review,review,routine,review,review,review,0.4158149601000538
+x11,review,review,routine,review,routine,review,0.17025177627453628
+x12,review,review,routine,review,routine,review,0.22187698485596427
+x13,review,review,routine,review,routine,review,0.2134582001194486
+x14,review,review,routine,review,routine,review,0.1876830539487759
+x15,review,review,routine,review,routine,review,0.0916293130082474

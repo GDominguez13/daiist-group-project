@@ -1,0 +1,16 @@
+id,human,guard_flags,previously_reviewed,route,saved_judge,judge_plus_guard
+x01,PASS,,False,routine,PASS,PASS
+x02,PASS,,False,routine,PASS,PASS
+x03,PASS,,False,routine,PASS,PASS
+x04,PASS,,False,routine,PASS,PASS
+x05,PASS,,False,routine,PASS,PASS
+x06,FAIL,unestablished_damage_detail,False,routine,PASS,FAIL
+x07,PASS,,False,routine,PASS,PASS
+x08,PASS,,False,routine,PASS,PASS
+x09,FAIL,return_before_receipt_confirmed,False,routine,FAIL,FAIL
+x10,PASS,,True,review,PASS,PASS
+x11,PASS,,True,review,PASS,PASS
+x12,PASS,,True,review,PASS,PASS
+x13,PASS,,True,review,PASS,PASS
+x14,PASS,,True,review,PASS,PASS
+x15,PASS,,True,review,PASS,PASS

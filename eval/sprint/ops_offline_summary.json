@@ -1,0 +1,121 @@
+{
+  "hybrid_v3": {
+    "supported": 39,
+    "live": 30,
+    "fallbacks": 9,
+    "median_elapsed_s": 1.666615,
+    "max_elapsed_s": 11.456099,
+    "observed_cost_eur": 0.0120136,
+    "historical_live_replies_by_time_budget": {
+      "5": {
+        "arrived_within": 23,
+        "would_have_exceeded": 7,
+        "all_supported": 39
+      },
+      "10": {
+        "arrived_within": 29,
+        "would_have_exceeded": 1,
+        "all_supported": 39
+      },
+      "12": {
+        "arrived_within": 30,
+        "would_have_exceeded": 0,
+        "all_supported": 39
+      },
+      "15": {
+        "arrived_within": 30,
+        "would_have_exceeded": 0,
+        "all_supported": 39
+      },
+      "20": {
+        "arrived_within": 30,
+        "would_have_exceeded": 0,
+        "all_supported": 39
+      }
+    }
+  },
+  "hybrid_v4": {
+    "supported": 39,
+    "live": 29,
+    "fallbacks": 10,
+    "median_elapsed_s": 1.852033,
+    "max_elapsed_s": 21.972255,
+    "observed_cost_eur": 0.0141035,
+    "historical_live_replies_by_time_budget": {
+      "5": {
+        "arrived_within": 26,
+        "would_have_exceeded": 3,
+        "all_supported": 39
+      },
+      "10": {
+        "arrived_within": 28,
+        "would_have_exceeded": 1,
+        "all_supported": 39
+      },
+      "12": {
+        "arrived_within": 28,
+        "would_have_exceeded": 1,
+        "all_supported": 39
+      },
+      "15": {
+        "arrived_within": 28,
+        "would_have_exceeded": 1,
+        "all_supported": 39
+      },
+      "20": {
+        "arrived_within": 28,
+        "would_have_exceeded": 1,
+        "all_supported": 39
+      }
+    }
+  },
+  "drift_example_25pct_shift_miss_cost_5x": [
+    {
+      "window": 20,
+      "shift_fraction": 0.25,
+      "miss_cost_relative_to_false_alarm": 5,
+      "shift_window_frequency_assumed": 0.1,
+      "legacy_false_alert": 0.448,
+      "calibrated_false_alert": 0.05,
+      "legacy_detection": 0.798,
+      "calibrated_detection": 0.05,
+      "break_even_shift_window_frequency": 0.09618173030449494,
+      "legacy_expected_loss": 0.5042,
+      "calibrated_expected_loss": 0.52,
+      "lower_assumed_loss": "legacy"
+    },
+    {
+      "window": 50,
+      "shift_fraction": 0.25,
+      "miss_cost_relative_to_false_alarm": 5,
+      "shift_window_frequency_assumed": 0.1,
+      "legacy_false_alert": 0.422,
+      "calibrated_false_alert": 0.068,
+      "legacy_detection": 0.94,
+      "calibrated_detection": 0.61,
+      "break_even_shift_window_frequency": 0.17664670658682632,
+      "legacy_expected_loss": 0.4098,
+      "calibrated_expected_loss": 0.2562,
+      "lower_assumed_loss": "calibrated"
+    },
+    {
+      "window": 100,
+      "shift_fraction": 0.25,
+      "miss_cost_relative_to_false_alarm": 5,
+      "shift_window_frequency_assumed": 0.1,
+      "legacy_false_alert": 0.438,
+      "calibrated_false_alert": 0.034,
+      "legacy_detection": 0.998,
+      "calibrated_detection": 0.934,
+      "break_even_shift_window_frequency": 0.5580110497237571,
+      "legacy_expected_loss": 0.3952,
+      "calibrated_expected_loss": 0.06359999999999998,
+      "lower_assumed_loss": "calibrated"
+    }
+  ],
+  "limitations": [
+    "Historical latency screening, not actual deadline-policy replay or proof of a hard cap.",
+    "Resampling estimates are not production rates; shift frequency and error cost are assumptions.",
+    "Do not change monitoring threshold or retry budget based solely on these scenarios."
+  ]
+}
