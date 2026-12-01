@@ -117,11 +117,25 @@ def run_form(issue,days,contacts,value,damaged,refund):
 
 
 def on_feedback(rid,value):
-    if not rid:
-        gr.Warning("Assess a case before rating it.")
-        return "No assessment to rate yet."
-    logbook.log_feedback(rid,value)
-    return "Feedback saved — helpful." if value == 1 else "Feedback saved — needs improvement."
+    import feedback_status as fs
+    if not rid or not fs.valid_vote(value):
+        gr.Warning("Assess a live case before rating it.")
+        return "No valid assessment to rate yet."
+    try:
+        records = logbook.load().to_dict(orient="records")
+        record = fs.find_live(records, rid)
+        if record is None:
+            return "No matching live draft. Feedback not saved."
+        scope = pipeline.bandit_scope()
+        before = fs.snapshot(records, scope)
+        logbook.log_feedback(rid,value)
+    except Exception:
+        return "Could not save feedback. Check the log connection and try again."
+    try:
+        after = fs.snapshot(logbook.load().to_dict(orient="records"), scope)
+        return fs.message(before, after, record, scope, os.environ.get("ENABLE_BANDIT") == "1", value)
+    except Exception:
+        return "Feedback saved. Refresh Monitoring to see the updated preference."
 
 
 def on_refresh():

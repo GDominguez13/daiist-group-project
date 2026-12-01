@@ -40,3 +40,5 @@
 | 2026-11-30 | Gonzalo | Integrated and ran the comparative v2/v3 audit, drift stress study and operational reliability improvements (PR #10); verified the official normal/shifted drift demo. |
 | 2026-11-30 | Gonzalo | Integrated and ran the deterministic template comparator and financial sensitivity analysis (PR #11); preserved the historical v3 human labels. |
 | 2026-12-01 | Gonzalo | Integrated AI-assisted scoped bandit observability, 240,000-decision simulation, synthetic routing invariants and automated verification (PR #12); ran all 36 offline tests and release checks successfully. |
+| 2026-12-01 | Gonzalo | Integrated AI-assisted factual safeguards, provider failure accounting, joint drift calibration, anonymization and HTTP checks (PR #13); verified all 59 tests and local HTTP logging. |
+| 2026-12-01 | Gonzalo | Integrated and ran the four-arm controlled study (PR #14), 184 evaluations and 68 tests; reproduced the separate ChatGPT assessment and contingency replay without adding human labels. |
