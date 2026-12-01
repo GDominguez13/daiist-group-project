@@ -1,0 +1,21 @@
+{
+  "reviewer": "Gonzalo",
+  "source": "Third team member human labels, workflow hidden; team must verify authorship",
+  "manual": {
+    "pass": 10,
+    "rated": 10,
+    "rate": 1.0
+  },
+  "assisted": {
+    "pass": 10,
+    "rated": 10,
+    "rate": 1.0
+  },
+  "pairs": 10,
+  "manual_only_pass": 0,
+  "assisted_only_pass": 0,
+  "both_pass": 10,
+  "both_fail": 0,
+  "exact_paired_mcnemar_p": 1.0,
+  "limitations": "Small fictional sample, one quality rater, wording may reveal workflow, no real customer outcomes. Does not establish equivalence or causal effect."
+}
