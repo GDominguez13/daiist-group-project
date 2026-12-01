@@ -42,3 +42,5 @@
 | 2026-12-01 | Gonzalo | Integrated AI-assisted scoped bandit observability, 240,000-decision simulation, synthetic routing invariants and automated verification (PR #12); ran all 36 offline tests and release checks successfully. |
 | 2026-12-01 | Gonzalo | Integrated AI-assisted factual safeguards, provider failure accounting, joint drift calibration, anonymization and HTTP checks (PR #13); verified all 59 tests and local HTTP logging. |
 | 2026-12-01 | Gonzalo | Integrated and ran the four-arm controlled study (PR #14), 184 evaluations and 68 tests; reproduced the separate ChatGPT assessment and contingency replay without adding human labels. |
+| 2026-12-01 | Gonzalo | Integrated release verification and immediate feedback updates (PR #15); ran all 76 tests and the local HTTP check, and collected ten genuine ratings across eleven live adaptive requests. |
+| 2026-12-01 | Gonzalo | Verified the public Render endpoint, two live Gemini responses, one refusal and three matching PostgreSQL records, then reread the same records after a reported service restart (PR #16). |

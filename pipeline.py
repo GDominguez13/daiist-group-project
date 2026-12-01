@@ -53,7 +53,7 @@ def bandit_scope() -> dict:
 
 
 def choose_prompt_decision() -> dict:
-    from bandit_policy import select
+    from pilot_policy import choose, warmup_target
     enabled = os.environ.get("ENABLE_BANDIT", "0") == "1"
     records, source = [], "disabled"
     if enabled:
@@ -63,8 +63,9 @@ def choose_prompt_decision() -> dict:
             source = "logs"
         except Exception:
             source = "unavailable"
-    return select(records, bandit_scope(), enabled=enabled,
-                  epsilon=BANDIT_EPSILON, rng=random.SystemRandom(), source=source)
+    return choose(records, bandit_scope(), enabled=enabled,
+                  epsilon=BANDIT_EPSILON, minimum_live=warmup_target() if enabled else 0,
+                  rng=random.SystemRandom(), source=source)
 
 
 def choose_prompt_variant() -> str:
